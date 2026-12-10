@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rosary Stone</title>
+    <meta
+      name="description"
+      content="Pray in two languages side by side, read aloud by the device's own voice, with each spoken word highlighted along with the words that mean the same thing in the other language."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600&family=Noto+Serif+JP:wght@400;600&family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+    /* Palette and type carried over from the prototype: warm white / deep rosewood, gold
+       highlight; Noto Serif for prayer text, Inter for controls. */
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbf8f4, #17110f);
+      --ink: light-dark(#221714, #f1e8e2);
+      --mute: light-dark(#76645c, #b3a29a);
+      --card: light-dark(#ffffff, #221a17);
+      --line: light-dark(#e6dcd4, #3a2e29);
+      --rose: light-dark(#7a1f2b, #e48a96);
+      --hi: light-dark(#f6d77a, #8a6a12);
+      --hi2: light-dark(#f8e7b8, #4f3f14);
+    }
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 Inter, system-ui, sans-serif;
+    }
+    .band {
+      padding: clamp(20px, 4vw, 48px) max(5vw, 16px);
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    h1 {
+      font: 600 clamp(28px, 5vw, 40px)/1.05 "Noto Serif", serif;
+      margin: 0 0 6px;
+      color: var(--rose);
+      text-wrap: balance;
+    }
+    .sub {
+      color: var(--mute);
+      margin: 0;
+      max-width: 70ch;
+    }
+    </style>
+  </head>
+  <body>
+    <main id="app" class="band"></main>
+    <script src="./app.js"></script>
+  </body>
+</html>
