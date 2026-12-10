@@ -1,0 +1,81 @@
+# Rosary Stone
+
+A static web app that shows a prayer in two languages side by side, reads one of them aloud with
+the browser's built-in speech, and highlights the spoken word along with the words that mean the
+same thing in the other language.
+
+## Language
+
+### Prayer text
+
+**Prayer**:
+One complete text that can be prayed on its own, such as the Hail Mary or the Our Father. Has one
+version per language.
+
+**Stanza**:
+A group of phrases inside a Prayer, and the scope within which concept ids are shared. A Hail Mary
+has three.
+_Avoid_: Part, section, verse
+
+**Phrase**:
+One chunk of a Stanza said in a single breath, with a pause at the end. Exactly one utterance when
+spoken.
+_Avoid_: Line, sentence
+
+**Concept**:
+A meaning that words in different languages can share, written as an id inside the word markup
+`{word|concepts}`. Scoped to one Stanza, so ids restart at 1 in each. A word may carry several
+concepts or none.
+_Avoid_: Unit, sense, meaning, gloss
+
+**Aligned**:
+The relationship between two words in different languages that share a Concept. Highlighting a
+spoken word highlights the words aligned with it.
+
+**Interlinear**:
+The two-column reading itself: one language beside another, phrase facing phrase.
+
+### Languages
+
+**Spoken language**:
+The language read aloud, and the one whose words drive the highlighting.
+
+**Follow language**:
+The language shown alongside, never read aloud. Latin is only ever a follow language.
+
+### Devotions
+
+Nothing in this section is implemented yet. The terms are fixed so that nothing else takes the
+words.
+
+**Devotion**:
+A structured sequence of Steps prayed as one practice. The Rosary is a Devotion, and so is each
+chaplet.
+
+**Chaplet**:
+A Devotion other than the Rosary, such as the Divine Mercy or the Seven Sorrows. Strictly the
+Rosary is a chaplet too, but the narrower sense is the useful one here.
+
+**Step**:
+One position in a Devotion, carrying either a Prayer to be prayed or an announcement to be read.
+"Decade 2, Hail Mary 5" names a Step.
+_Avoid_: Bead, as the Glory Be and the Fatima Prayer have no bead on a physical rosary
+
+**Position**:
+Where a Step sits, as plain arithmetic: group 2 of 5, item 5 of 10. Carries no wording of its own;
+each Devotion turns it into language.
+
+**Session**:
+One traversal of a Devotion in progress, including where the user currently is.
+
+**Mystery**:
+One of the twenty meditations of the Rosary, such as the Annunciation. Announced at the start of a
+Decade. A Rosary term, not a general one.
+
+**Mystery Set**:
+One of the four groups of five Mysteries: Joyful, Sorrowful, Glorious, Luminous.
+_Avoid_: Part, which is sometimes used for these but collides with prayer structure
+
+**Decade**:
+One Mystery's worth of the Rosary: the announcement, an Our Father, ten Hail Marys, a Glory Be and
+the Fatima Prayer. A Rosary term; other Devotions group their Steps differently.
