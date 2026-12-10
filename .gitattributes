@@ -1,0 +1,3 @@
+# deno fmt accepts LF only, and core.autocrlf on Windows would otherwise check every file out with
+# CRLF, failing fmt locally while CI on Linux passes.
+* text=auto eol=lf
