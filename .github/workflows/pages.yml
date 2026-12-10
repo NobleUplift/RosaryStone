@@ -1,5 +1,5 @@
-# Publishes the prototype at /test/ so it can be opened on real devices.
-# When v1 lands, the staging step is replaced by a deno bundle build and test/ goes away.
+# Builds the app and publishes it at the site root, with the prototype still served at /test/ so
+# device reports can keep coming in. The prototype goes away once the app has absorbed it.
 name: Deploy to GitHub Pages
 
 on:
@@ -27,10 +27,14 @@ jobs:
 
       - uses: actions/configure-pages@v5
 
-      - name: Stage the site
-        run: |
-          mkdir -p _site/test
-          cp test/index.html _site/test/index.html
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # Builds and assembles _site. The same task gives a local preview, so the deployed layout
+      # cannot drift from the one being developed against.
+      - name: Build and stage the site
+        run: deno task stage
 
       - uses: actions/upload-pages-artifact@v3
         with:
