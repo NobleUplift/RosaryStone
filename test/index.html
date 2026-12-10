@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rosary-stone voice test</title>
+<meta name="claude:search" content="A test page for speaking a prayer aloud with the browser's text-to-speech while highlighting each word as it is spoken, and the matching words in a second language. Pick a spoken language and a follow language, press play, and see whether the device reports word positions. Shows the available voices and an event log that can be copied as a report. Similar to an interlinear or parallel-text reader.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600&family=Noto+Serif+JP:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, devotional, but a working diagnostic tool
+   IDEA: a parallel-text missal, two languages facing each other, one line per page
+   PICTURE: the swipeable line cards themselves, with live highlighting
+   COLOUR and TYPE: warm white / deep rosewood, gold highlight; Noto Serif + Noto Serif JP, Inter for controls
+   LAYOUT: controls, card scroller, then the diagnostics below */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf8f4,#17110f);--ink:light-dark(#221714,#f1e8e2);--mute:light-dark(#76645c,#b3a29a);
+  --card:light-dark(#ffffff,#221a17);--line:light-dark(#e6dcd4,#3a2e29);
+  --rose:light-dark(#7a1f2b,#e48a96);--hi:light-dark(#f6d77a,#8a6a12);--hi2:light-dark(#f8e7b8,#4f3f14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(28px,5vw,40px)/1.05 "Noto Serif",serif;margin:0 0 6px;color:var(--rose);text-wrap:balance}
+h2{font:600 20px/1.2 "Noto Serif",serif;margin:28px 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+select,input[type=range]{font:16px Inter,sans-serif;min-height:44px;width:100%}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--rose);background:var(--rose);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--rose)}
+button:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 2px 12px;margin-top:8px}
+.card{flex:0 0 min(88%,560px);scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;cursor:pointer;transition:border-color .2s}
+.card.on{border-color:var(--rose);box-shadow:0 6px 24px -12px var(--rose)}
+.n{font-size:13px;color:var(--mute);margin-bottom:8px}
+.sp{font:400 22px/1.6 "Noto Serif","Noto Serif JP",serif}
+.fo{font:400 18px/1.6 "Noto Serif","Noto Serif JP",serif;color:var(--mute);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.w{border-radius:4px;padding:0 1px;transition:background .12s}
+.w.hi{background:var(--hi);color:var(--ink)}
+.fo .w.hi,.colf .w.hi{background:var(--hi2)}
+/* side-by-side layout: two cards, whole prayer, line pairs aligned with subgrid */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;margin-top:18px}
+.col{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px 10px}
+.col h3{font:600 14px/1.3 Inter,sans-serif;color:var(--rose);margin:8px 6px 4px}
+.ln{font:400 19px/1.7 "Noto Serif","Noto Serif JP",serif;margin:0;padding:6px;border-radius:8px;cursor:pointer;transition:background .2s}
+.colf .ln{color:var(--mute)}
+.ln.on{background:light-dark(#f6eee8,#2c211d)}
+.lines-only[hidden]{display:none}
+.ln.st{margin-top:18px}.ln.pad{cursor:default}
+.card .ln{font-size:inherit;padding:2px 6px}
+.partbtn{min-height:36px;padding:0 12px;font-size:13px;margin-bottom:8px}
+@media(max-width:600px){.cols{column-gap:8px}.col{padding:4px 4px 8px}.ln{font-size:15px;line-height:1.6;padding:4px}}
+.nav{display:flex;gap:10px;justify-content:flex-end}
+.nav button{padding:0 16px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;background:var(--card)}
+.pill b{color:var(--rose)}
+.log{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;height:200px;overflow:auto;white-space:pre-wrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.w,.card{transition:none}}
+@media(max-width:600px){table{font-size:13px}.sp{font-size:20px}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>rosary-stone · voice test</h1>
+  <p class="sub">Choose a language to hear and a language to follow, then press Play. Each spoken word lights up, along with the matching words in the other language. The panel below shows whether this device reports word positions or the page is estimating them.</p>
+
+  <div class="ctl">
+    <label>Spoken language<select id="spk"></select></label>
+    <label>Follow language<select id="fol"></select></label>
+    <label>Voice<select id="voice"></select></label>
+    <label>Layout<select id="layout"><option value="cols">Side by side (whole prayer)</option><option value="lines">One line at a time (swipe)</option></select></label>
+    <label>Speed <span id="rv">1.0×</span><input id="rate" type="range" min="0.5" max="1.5" step="0.1" value="1"></label>
+  </div>
+  <div class="btns">
+    <button id="play">Play all</button>
+    <button id="stop" class="ghost">Stop</button>
+    <button id="plain" class="ghost">Plain test</button>
+  </div>
+
+  <div class="deck" id="deck" tabindex="-1"></div>
+  <div class="nav lines-only"><button class="ghost" id="prev" aria-label="Previous line">‹</button><button class="ghost" id="next" aria-label="Next line">›</button></div>
+  <p class="note" id="hint"></p>
+
+  <h2>What this device did</h2>
+  <div class="pills" id="pills"></div>
+  <h2>Event log</h2>
+  <div class="log" id="log"></div>
+  <div class="btns"><button id="copy">Copy report</button><button class="ghost" id="clear">Clear log</button></div>
+  <p class="note" id="copied"></p>
+
+  <h2>Voices on this device</h2>
+  <div class="scroll"><table><thead><tr><th>Name</th><th>Lang</th><th>Type</th></tr></thead><tbody id="vt"></tbody></table></div>
+</main>
+
+<script>
+{
+// Markup: {word|units}. Units are shared meaning ids, scoped to one stanza, comma-separated.
+// Each stanza is a list of phrase lines; stanzas may have different line counts per language.
+const LANGS={
+ en:{name:'English',tts:true,stanzas:[
+  ['{Hail|1} {Mary|2}','{full|3} {of|4} {grace|4}','{the|5} {Lord|5} {is|6} {with|6} {thee|6}.'],
+  ['{Blessed|1} {art|2} {thou|2} {among|3} {women|4}','{and|5} {blessed|6} {is|6} {the|7} {fruit|7} {of|8} {thy|9} {womb|8} {Jesus|10}.'],
+  ['{Holy|1} {Mary|2}','{Mother|3} {of|4} {God|4}','{pray|5} {for|6} {us|7} {sinners|8}','{now|9} {and|10} {at|11} {the|11} {hour|11} {of|12} {our|13} {death|12}','{Amen|14}.']]},
+ es:{name:'Español',tts:true,stanzas:[
+  ['{Dios|1} {te|1} {salve|1}, {María|2}','{llena|3} {eres|3} {de|4} {gracia|4}','{el|5} {Señor|5} {es|6} {contigo|6}.'],
+  ['{Bendita|1} {tú|2} {eres|2} {entre|3} {todas|3} {las|4} {mujeres|4}','{y|5} {bendito|6} {es|6} {el|7} {fruto|7} {de|8} {tu|9} {vientre|8}, {Jesús|10}.'],
+  ['{Santa|1} {María|2}','{Madre|3} {de|4} {Dios|4}','{ruega|5} {por|6} {nosotros|7} {pecadores|8}','{ahora|9} {y|10} {en|11} {la|11} {hora|11} {de|12} {nuestra|13} {muerte|12}','{Amén|14}.']]},
+ ja:{name:'日本語',tts:true,stanzas:[
+  ['{アヴェ|1}・{マリア|2}','{恵み|4}{に|4}{満ちた|3}{方|2}','{主|5}{は|5}{あなた|6}{とともに|6}{おられます|6}。'],
+  ['{あなた|2}{は|2}{女|4}{のうちで|3}{祝福され|1}','{ご胎内|8,9}{の|8}{御子|7}{イエス|10}{も|5}{祝福されています|6}。'],
+  ['{神|4}{の|4}{母|3}{聖|1}{マリア|2}','{わたしたち|7}{罪びと|8}{のために|6}','{今|9}{も|10}、{死|12}{を迎える|12}{時|11}{も|10}','{お祈りください|5}','{アーメン|14}。']]},
+ la:{name:'Latina (text only)',tts:false,stanzas:[
+  ['{Ave|1} {Maria|2}','{gratia|4} {plena|3}','{Dominus|5} {tecum|6}.'],
+  ['{Benedicta|1} {tu|2} {in|3} {mulieribus|4}','{et|5} {benedictus|6} {fructus|7} {ventris|8} {tui|9}, {Iesus|10}.'],
+  ['{Sancta|1} {Maria|2}','{Mater|3} {Dei|4}','{ora|5} {pro|6} {nobis|7} {peccatoribus|8}','{nunc|9} {et|10} {in|11} {hora|11} {mortis|12} {nostrae|13}','{Amen|14}.']]}
+};
+const CPS={en:14,es:15,ja:7}; // rough characters per second at rate 1, for the fallback
+
+function parse(src){
+  const re=/\{([^|}]+)\|([^}]*)\}/g,toks=[];let text='',last=0,m;
+  const plain=t=>{if(t){toks.push({t,u:[],s:text.length,e:text.length+t.length,w:false});text+=t}};
+  while((m=re.exec(src))){plain(src.slice(last,m.index));
+    toks.push({t:m[1],u:m[2].split(',').map(Number),s:text.length,e:text.length+m[1].length,w:true});
+    text+=m[1];last=re.lastIndex}
+  plain(src.slice(last));return{text,toks};
+}
+// P[lang] = flat list of phrase lines, each tagged with its stanza (st) and line within stanza (li)
+const P={};
+for(const k in LANGS){P[k]=[];LANGS[k].stanzas.forEach((st,si)=>st.forEach((src,li)=>P[k].push({...parse(src),st:si,li})))}
+const idxOf=(l,st,li)=>P[l].findIndex(x=>x.st===st&&x.li===li);
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return localStorage.getItem('rs-'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('rs-'+k,v)}catch{}}};
+
+const synth=window.speechSynthesis;
+let layout=store.get('layout','cols'),spk=store.get('spk','en'),fol=store.get('fol','la'),voiceName=store.get('voice','');
+let run=0,cur=-1,keep=[],stats={words:0,sentence:0,mode:'—',voice:'—',local:'—'},est=null;
+
+for(const [k,v] of Object.entries(LANGS)){
+  if(v.tts)$('spk').insertAdjacentHTML('beforeend',`<option value="${k}">${esc(v.name)}</option>`);
+  $('fol').insertAdjacentHTML('beforeend',`<option value="${k}">${esc(v.name)}</option>`);
+}
+$('spk').value=spk;$('fol').value=fol;
+
+function voices(){return synth?synth.getVoices():[]}
+function voicesFor(l){return voices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l))}
+let lastCount=-1;
+function fillVoices(){
+  const list=voicesFor(spk),all=voices();
+  if(all.length!==lastCount){lastCount=all.length;
+    log(`voices reported: ${all.length} total (en ${voicesFor('en').length}, es ${voicesFor('es').length}, ja ${voicesFor('ja').length})`)}
+  $('voice').innerHTML=list.length?list.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}${v.localService?'':' (online)'}</option>`).join(''):'<option value="">No voice for this language</option>';
+  if(list.some(v=>v.name===voiceName))$('voice').value=voiceName;
+  $('vt').innerHTML=voices().filter(v=>/^(en|es|ja|la|it)/i.test(v.lang)).map(v=>`<tr><td>${esc(v.name)}</td><td>${esc(v.lang)}</td><td>${v.localService?'on device':'online'}</td></tr>`).join('')||'<tr><td colspan="3">No voices reported yet.</td></tr>';
+}
+
+// One phrase line as HTML. Spoken lines get id c{i}; follow lines d{k}. data-i is the spoken line a tap plays.
+function lineHTML(l,k,pre,extra){
+  const L=P[l][k],play=pre==='s'?k:Math.max(0,idxOf(spk,L.st,L.li),idxOf(spk,L.st,0));
+  return `<p class="ln${extra}" id="${pre==='s'?'c':'d'}${k}" data-i="${play}" tabindex="0" role="button" aria-label="Play line">`+
+    L.toks.map((t,j)=>t.w?`<span class="w" id="${pre}${k}-${j}">${esc(t.t)}</span>`:esc(t.t)).join('')+'</p>';
+}
+const nSt=()=>LANGS[spk].stanzas.length;
+
+function render(){
+  $('layout').value=layout;
+  const lineMode=layout==='lines';
+  $('deck').className=lineMode?'deck':'cols';
+  document.querySelectorAll('.lines-only').forEach(e=>e.hidden=!lineMode);
+  $('hint').textContent=lineMode?'Swipe between parts. Tap a line to hear it, or the part number to hear the whole part.':'Tap a line to hear just that phrase. Sample text: the Hail Mary.';
+  if(!lineMode){
+    // Rows: one per phrase, padded so each stanza starts on the same row in both columns.
+    let rows=0;const col=(l,pre,cls)=>{let h='';
+      for(let si=0;si<nSt();si++){
+        const n=Math.max(LANGS[spk].stanzas[si].length,LANGS[fol].stanzas[si]?.length||0);
+        for(let r=0;r<n;r++){const k=idxOf(l,si,r),gap=r===0&&si>0?' st':'';
+          h+=k>=0?lineHTML(l,k,pre,gap):`<p class="ln pad${gap}" aria-hidden="true"></p>`}
+        if(pre==='s')rows+=n}
+      return `<div class="col ${cls}" lang="${l}" style="grid-row:1 / span ${rows+1}"><h3>${esc(LANGS[l].name)}</h3>${h}</div>`};
+    const a=col(spk,'s','colsp'),b=col(fol,'f','colf');
+    $('deck').style.gridTemplateRows=`repeat(${rows+1},auto)`;
+    $('deck').innerHTML=a+b;
+    return;
+  }
+  $('deck').style.gridTemplateRows='';
+  $('deck').innerHTML=LANGS[spk].stanzas.map((_,si)=>`<div class="card" id="k${si}" data-st="${si}">
+    <button class="n ghost partbtn" data-st="${si}">Part ${si+1} of ${nSt()} ▶</button>
+    <div class="sp">${P[spk].map((L,k)=>L.st===si?lineHTML(spk,k,'s',''):'').join('')}</div>
+    <div class="fo" lang="${fol}">${P[fol].map((L,k)=>L.st===si?lineHTML(fol,k,'f',''):'').join('')}</div></div>`).join('');
+}
+
+function clearHi(){document.querySelectorAll('.w.hi').forEach(e=>e.classList.remove('hi'))}
+function highlight(i,idxs){
+  clearHi();const units=new Set(),st=P[spk][i].st;
+  for(const j of idxs){$(`s${i}-${j}`)?.classList.add('hi');P[spk][i].toks[j].u.forEach(u=>units.add(u))}
+  // matching words can be on any line of the same stanza in the follow language
+  P[fol].forEach((L,k)=>{if(L.st===st)L.toks.forEach((t,j)=>{if(t.w&&t.u.some(u=>units.has(u)))$(`f${k}-${j}`)?.classList.add('hi')})});
+}
+function tokensAt(i,ci,cl){
+  const T=P[spk][i].toks,out=[];
+  if(cl>0){T.forEach((t,j)=>{if(t.w&&t.s<ci+cl&&t.e>ci)out.push(j)})}
+  if(!out.length){let j=T.findIndex(t=>t.w&&t.s<=ci&&ci<t.e);if(j<0)j=T.findIndex(t=>t.w&&t.s>=ci);if(j>=0)out.push(j)}
+  return out;
+}
+
+function log(msg){const L=$('log');L.textContent+=msg+'\n';L.scrollTop=L.scrollHeight}
+function pills(){
+  $('pills').innerHTML=[['Word events',stats.words],['Sentence events',stats.sentence],['Highlighting',stats.mode],['Voice',stats.voice],['Voice type',stats.local]]
+   .map(([k,v])=>`<span class="pill">${k}: <b>${esc(v)}</b></span>`).join('');
+}
+
+function stopEst(){if(est){cancelAnimationFrame(est.raf);est=null}}
+function startEst(i,rate){
+  stopEst();stats.mode='estimated';pills();log('  no word events, switching to estimated timing');
+  const T=P[spk][i].toks,cps=(CPS[spk]||12)*rate;let acc=0;
+  const spans=T.map(t=>{const w=t.w?t.t.length:t.t.length+(/[,.;:、。]/.test(t.t)?4:0);const r=[acc,acc+w];acc+=w;return r});
+  const t0=performance.now()-700;let last=-1;
+  const tick=()=>{const pos=(performance.now()-t0)/1000*cps;
+    const j=spans.findIndex((r,k)=>T[k].w&&pos>=r[0]&&pos<r[1]);
+    if(j>=0&&j!==last){last=j;highlight(i,[j])}
+    est.raf=requestAnimationFrame(tick)};
+  est={raf:requestAnimationFrame(tick)};
+}
+
+function focusLine(i){
+  document.querySelectorAll('.card.on,.ln.on').forEach(c=>c.classList.remove('on'));
+  const c=$(`c${i}`);if(!c)return;const L=P[spk][i];c.classList.add('on');
+  const k=idxOf(fol,L.st,L.li);if(k>=0)$(`d${k}`)?.classList.add('on');
+  if(layout==='lines'){const card=$(`k${L.st}`);card?.classList.add('on');card?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+  else c.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function speak(i,chain,end=P[spk].length-1){
+  if(!synth){log('speechSynthesis is not available in this browser.');return}
+  const myRun=run;cur=i;focusLine(i);clearHi();
+  const L=P[spk][i],u=new SpeechSynthesisUtterance(L.text),v=voices().find(x=>x.name===$('voice').value);
+  if(v){u.voice=v;u.lang=v.lang}else u.lang={en:'en-US',es:'es-ES',ja:'ja-JP'}[spk];
+  u.rate=+$('rate').value;
+  stats.voice=v?v.name:'(browser default)';stats.local=v?(v.localService?'on device':'online'):'unknown';
+  keep.push(u);if(keep.length>8)keep.shift(); // keep a reference; Chrome drops events for collected utterances
+  let gotWord=false,fallback;
+  u.onstart=()=>{if(myRun!==run)return;log(`▶ line ${i+1} [${spk}] voice=${stats.voice} rate=${u.rate}`);
+    stats.mode='waiting';pills();fallback=setTimeout(()=>{if(!gotWord&&myRun===run)startEst(i,u.rate)},700)};
+  u.onboundary=e=>{if(myRun!==run)return;
+    log(`  boundary name=${e.name??'(none)'} charIndex=${e.charIndex} charLength=${e.charLength??'(none)'} t=${(e.elapsedTime||0).toFixed(2)}`);
+    if(e.name==='sentence'){stats.sentence++;pills();return}
+    stats.words++;if(!gotWord){gotWord=true;clearTimeout(fallback);stopEst();stats.mode='native (from device)'}
+    highlight(i,tokensAt(i,e.charIndex,e.charLength||0));pills()};
+  u.onend=()=>{clearTimeout(fallback);stopEst();if(myRun!==run)return;clearHi();log(`■ line ${i+1} ended`);
+    if(chain&&i<end)speak(i+1,true,end)};
+  u.onerror=e=>{clearTimeout(fallback);stopEst();
+    log(`✖ error: ${e.error||'(no reason given)'} event=${e.type} class=${e.constructor?.name} voice=${stats.voice} lang=${u.lang} speaking=${synth.speaking} pending=${synth.pending}`)};
+  log(`  queued line ${i+1}: lang=${u.lang} voice=${stats.voice}`);
+  synth.speak(u);pills();
+}
+// Firefox can fail an utterance spoken right after cancel(), so wait a moment after cancelling.
+function stop(then){run++;stopEst();clearHi();
+  const busy=synth&&(synth.speaking||synth.pending);if(busy)synth.cancel();
+  if(then)setTimeout(then,busy?150:0)}
+function playStanza(si){const a=idxOf(spk,si,0),b=P[spk].reduce((m,L,k)=>L.st===si?k:m,a);stop(()=>speak(a,true,b))}
+
+$('play').onclick=()=>stop(()=>speak(0,true));
+$('stop').onclick=()=>stop();
+$('plain').onclick=()=>stop(()=>{
+  const u=new SpeechSynthesisUtterance('This is a plain test with the default voice.');keep.push(u);
+  u.onstart=()=>log('▶ plain test started (no voice or language set)');
+  u.onboundary=e=>log(`  boundary name=${e.name??'(none)'} charIndex=${e.charIndex}`);
+  u.onend=()=>log('■ plain test ended');
+  u.onerror=e=>log(`✖ plain test error: ${e.error||'(no reason given)'} event=${e.type}`);
+  synth.speak(u)});
+$('deck').onclick=e=>{const p=e.target.closest('.partbtn');if(p){playStanza(+p.dataset.st);return}
+  const c=e.target.closest('[data-i]');if(c)stop(()=>speak(+c.dataset.i,false))};
+$('deck').onkeydown=e=>{const c=e.target.closest('p[data-i]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();stop(()=>speak(+c.dataset.i,false))}};
+const step=d=>{const s=cur<0?0:P[spk][cur].st,n=Math.max(0,Math.min(nSt()-1,s+d));cur=idxOf(spk,n,0);focusLine(cur)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(layout!=='lines'||e.target.matches('select,input'))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+$('spk').onchange=e=>{stop();spk=e.target.value;store.set('spk',spk);fillVoices();render()};
+$('layout').onchange=e=>{stop();layout=e.target.value;store.set('layout',layout);render()};
+$('fol').onchange=e=>{stop();fol=e.target.value;store.set('fol',fol);render()};
+$('voice').onchange=e=>{voiceName=e.target.value;store.set('voice',voiceName)};
+$('rate').oninput=e=>{$('rv').textContent=(+e.target.value).toFixed(1)+'×'};
+$('clear').onclick=()=>{$('log').textContent='';stats.words=0;stats.sentence=0;stats.mode='—';pills()};
+$('copy').onclick=async()=>{
+  const rep=`rosary-stone voice test\nUA: ${navigator.userAgent}\nSpoken: ${spk}  Follow: ${fol}\n`+
+    `Word events: ${stats.words}  Sentence events: ${stats.sentence}  Mode: ${stats.mode}\nVoice: ${stats.voice} (${stats.local})\n\n`+
+    `Voices:\n${voices().filter(v=>/^(en|es|ja)/i.test(v.lang)).map(v=>`  ${v.name} | ${v.lang} | ${v.localService?'local':'online'}`).join('\n')}\n\nLog:\n${$('log').textContent}`;
+  try{await navigator.clipboard.writeText(rep);$('copied').textContent='Report copied. Paste it into the chat.'}
+  catch{$('log').textContent=rep;$('copied').textContent='Copying was blocked; the report is in the log box above. Select it and copy by hand.'}
+};
+
+if(synth){fillVoices();synth.addEventListener?.('voiceschanged',fillVoices);
+  setTimeout(()=>{if(!voices().length)log('still no voices after 2 s. This browser, or the frame the page runs in, is not exposing any.')},2000)}
+else log('This browser has no speechSynthesis.');
+render();pills();
+}
+</script>
+</body>
+</html>
