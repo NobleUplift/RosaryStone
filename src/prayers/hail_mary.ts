@@ -26,7 +26,9 @@ export const hailMary: PrayerSource = {
       ],
       ja: [
         "{アヴェ|1}・{マリア|2}",
-        "{恵み|4}{に|4}{満ちた|3}{方|2}",
+        // 方 is an honorific noun rather than a name, and the other three languages state no noun
+        // here at all, so it carries no Concept and aligns with nothing.
+        "{恵み|4}{に|4}{満ちた|3}{方|}",
         "{主|5}{は|5}{あなた|6}{とともに|6}{おられます|6}。",
       ],
       la: [

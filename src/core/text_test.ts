@@ -1,13 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { hailMary } from "../prayers/hail_mary.ts";
-import {
-  highlightFor,
-  type Lang,
-  parsePrayer,
-  type PrayerSource,
-  type WordRef,
-  wordsAt,
-} from "./text.ts";
+import { highlightFor, type Lang, parsePrayer, type WordRef, wordsAt } from "./text.ts";
 
 const text = parsePrayer(hailMary);
 
@@ -47,39 +40,32 @@ Deno.test("one spoken word can highlight several words in the follow language", 
 });
 
 Deno.test("a spoken word highlights aligned words on a different Phrase of the same Stanza", () => {
-  const { ref, highlight } = lights("en", "ja", "Mary");
+  // Japanese holds its verb to the end, so "pray" and お祈りください sit two Phrases apart.
+  const { ref, highlight } = lights("en", "ja", "pray");
   const elsewhere = highlight.aligned.filter((r) => r.phrase !== ref.phrase);
 
   assert(elsewhere.length > 0, "nothing lit on another Phrase of the Stanza");
-  assertEquals(wordsOf("ja", elsewhere), ["方"]);
+  assertEquals(wordsOf("ja", elsewhere), ["お祈りください"]);
 });
 
 Deno.test("a Concept does not reach outside its Stanza", () => {
   // Mary is Concept 2 of the first Stanza and again of the third, so a Concept that leaked would
-  // light マリア twice over.
+  // light the マリア of the third Stanza as well.
   const { aligned, stanzas } = lights("en", "ja", "Mary");
 
-  assertEquals(aligned, ["マリア", "方"]);
-  assertEquals(stanzas, [0, 0]);
+  assertEquals(aligned, ["マリア"]);
+  assertEquals(stanzas, [0]);
 });
 
 Deno.test("a word with no Concepts highlights nothing in the follow column", () => {
-  const fixture: PrayerSource = {
-    id: "fixture",
-    name: { en: "Fixture", es: "Fixture", ja: "Fixture", la: "Fixture" },
-    stanzas: [{
-      en: ["{Hail|1} {O|} {Mary|2}"],
-      es: ["{Dios|1} {te|1} {salve|1} {María|2}"],
-      ja: ["{アヴェ|1}{マリア|2}"],
-      la: ["{Ave|1} {Maria|2}"],
-    }],
-  };
+  // 方 is an honorific noun rather than a name, and English, Spanish and Latin state no noun in
+  // this Phrase at all, so it must light nothing rather than being tied to Mary.
+  const honorific = find("ja", "方");
+  const word = text.phrases.ja[honorific.phrase].words[honorific.word];
+  const highlight = highlightFor(text, "ja", "en", honorific.phrase, [honorific.word]);
 
-  const bare = parsePrayer(fixture);
-  const unaligned = bare.phrases.en[0].words.findIndex((word) => word.text === "O");
-  const highlight = highlightFor(bare, "en", "es", 0, [unaligned]);
-
-  assertEquals(highlight.source, [{ phrase: 0, word: unaligned }]);
+  assertEquals(word.concepts, []);
+  assertEquals(highlight.source, [honorific]);
   assertEquals(highlight.aligned, []);
 });
 
