@@ -2,12 +2,15 @@
   "tasks": {
     "build": "deno bundle --platform browser --format iife --minify --output dist/app.js src/main.ts",
     "dev": "deno bundle --platform browser --format iife --output dist/app.js --watch src/main.ts",
-    "stage": "deno task build && mkdir -p _site/test && cp index.html _site/index.html && cp dist/app.js _site/app.js && cp test/index.html _site/test/index.html",
+    "stage": "deno task build && mkdir -p _site/test && cp index.html _site/index.html && cp styles.css _site/styles.css && cp dist/app.js _site/app.js && cp test/index.html _site/test/index.html",
     "fmt": "deno fmt",
     "fmt:check": "deno fmt --check",
     "lint": "deno lint",
     "check": "deno check",
     "test": "deno test --allow-read"
+  },
+  "imports": {
+    "@std/assert": "jsr:@std/assert@^1"
   },
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "esnext", "deno.ns"]
