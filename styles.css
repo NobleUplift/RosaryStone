@@ -68,6 +68,17 @@ h1 {
   cursor: default;
 }
 
+.pill-badge {
+  font: 600 11px/1 Inter, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0.75;
+  vertical-align: 2px;
+}
+
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
@@ -126,6 +137,13 @@ input[type="range"] {
   color: var(--bg);
 }
 
+.coming-soon {
+  align-self: center;
+  font: 600 13px Inter, sans-serif;
+  color: var(--rose);
+  white-space: nowrap;
+}
+
 .btn:disabled {
   opacity: 0.45;
   cursor: default;
@@ -178,6 +196,10 @@ input:focus-visible,
 
 .col-spoken .phrase {
   cursor: pointer;
+}
+
+.col-text-only .phrase {
+  cursor: default;
 }
 
 .col-follow .phrase {
