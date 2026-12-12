@@ -1,0 +1,150 @@
+/* Palette and type carried over from the prototype: warm white and deep rosewood, gold highlight;
+   Noto Serif for prayer text, Inter for controls. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbf8f4, #17110f);
+  --ink: light-dark(#221714, #f1e8e2);
+  --mute: light-dark(#76645c, #b3a29a);
+  --card: light-dark(#ffffff, #221a17);
+  --line: light-dark(#e6dcd4, #3a2e29);
+  --rose: light-dark(#7a1f2b, #e48a96);
+  --lit: light-dark(#f6d77a, #8a6a12);
+  --lit-follow: light-dark(#f8e7b8, #4f3f14);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 Inter, system-ui, sans-serif;
+}
+
+.band {
+  padding: clamp(20px, 4vw, 48px) max(5vw, 16px);
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+h1 {
+  font: 600 clamp(28px, 5vw, 40px)/1.05 "Noto Serif", serif;
+  margin: 0 0 6px;
+  color: var(--rose);
+  text-wrap: balance;
+}
+
+.sub {
+  color: var(--mute);
+  margin: 0 0 18px;
+  max-width: 70ch;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+select {
+  font: 16px Inter, sans-serif;
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+select:focus-visible,
+.word:focus-visible {
+  outline: 3px solid var(--lit);
+  outline-offset: 2px;
+}
+
+/* Two columns at every width. Turning the phone to landscape is the answer to cramped text, so
+   there is no narrow-screen alternative. */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  margin-top: 18px;
+}
+
+/* Each column takes its rows from the outer grid rather than counting its own, which is what keeps
+   a Stanza starting on the same row in both languages. */
+.col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  align-content: start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px 10px 10px;
+}
+
+.col-name {
+  font: 600 14px/1.3 Inter, sans-serif;
+  color: var(--rose);
+  margin: 8px 6px 4px;
+}
+
+.phrase {
+  font: 400 19px/1.7 "Noto Serif", "Noto Serif JP", serif;
+  margin: 0;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.col-follow .phrase {
+  color: var(--mute);
+}
+
+.phrase-stanza {
+  margin-top: 18px;
+}
+
+.word {
+  border-radius: 4px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.word.lit {
+  background: var(--lit);
+  color: var(--ink);
+}
+
+.col-follow .word.lit {
+  background: var(--lit-follow);
+}
+
+@media (max-width: 600px) {
+  .cols {
+    column-gap: 8px;
+  }
+
+  .col {
+    padding: 4px 4px 8px;
+  }
+
+  .phrase {
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 4px;
+  }
+}
