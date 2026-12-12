@@ -40,19 +40,23 @@ export const hailMary: PrayerSource = {
     {
       en: [
         "{Blessed|1} {art|2} {thou|2} {among|3} {women|4}",
-        "{and|5} {blessed|6} {is|6} {the|7} {fruit|7} {of|8} {thy|9} {womb|8} {Jesus|10}.",
+        "{and|5} {blessed|6} {is|6} {the|7} {fruit|7} {of|11} {thy|9} {womb|8} {Jesus|10}.",
       ],
       es: [
         "{Bendita|1} {tú|2} {eres|2} {entre|3} {todas|3} {las|4} {mujeres|4}",
-        "{y|5} {bendito|6} {es|6} {el|7} {fruto|7} {de|8} {tu|9} {vientre|8}, {Jesús|10}.",
+        "{y|5} {bendito|6} {es|6} {el|7} {fruto|7} {de|11} {tu|9} {vientre|8}, {Jesús|10}.",
       ],
       ja: [
         "{あなた|2}{は|2}{女|4}{のうちで|3}{祝福され|1}",
-        "{ご胎内|8,9}{の|8}{御子|7}{イエス|10}{も|5}{祝福されています|6}。",
+        // ご and 胎内 are split so the honorific carries "thy" on its own. 胎内 means the womb and
+        // nothing else, and a learner tapping "thy" should not see it light up.
+        "{ご|9}{胎内|8}{の|11}{御子|7}{イエス|10}{も|5}{祝福されています|6}。",
       ],
       la: [
         "{Benedicta|1} {tu|2} {in|3} {mulieribus|4}",
-        "{et|5} {benedictus|6} {fructus|7} {ventris|8} {tui|9}, {Iesus|10}.",
+        // ventris is already genitive, so unlike Japanese it genuinely fuses "of" into the noun
+        // and cannot be split without breaking the word.
+        "{et|5} {benedictus|6} {fructus|7} {ventris|8,11} {tui|9}, {Iesus|10}.",
       ],
     },
     {

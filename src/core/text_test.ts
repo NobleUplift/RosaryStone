@@ -81,6 +81,20 @@ Deno.test("Japanese words are located by character range rather than by spaces",
   assertEquals(wordsAt(phrase, 0, 3).map((i) => phrase.words[i].text), ["恵み", "に"]);
 });
 
+Deno.test("an honorific prefix carries its own meaning rather than the noun's", () => {
+  // Japanese writes "thy womb" as one run of characters, but ご means the thy and 胎内 means only
+  // the womb, so tapping "thy" must not light the noun.
+  assertEquals(lights("ja", "en", "ご").aligned, ["thy"]);
+  assertEquals(lights("ja", "en", "胎内").aligned, ["womb"]);
+  assertEquals(lights("ja", "en", "の").aligned, ["of"]);
+});
+
+Deno.test("a word may carry two Concepts where the language genuinely fuses them", () => {
+  // ventris is already genitive, so Latin cannot separate the "of" from the womb the way Japanese
+  // separates its honorific.
+  assertEquals(lights("la", "en", "ventris").aligned, ["of", "womb"]);
+});
+
 Deno.test("Latin can be followed from English", () => {
   assertEquals(lights("en", "la", "Lord").aligned, ["Dominus"]);
 });
