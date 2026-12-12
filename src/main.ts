@@ -38,6 +38,7 @@ function start(controls: HTMLElement, playbackRoot: HTMLElement, columns: HTMLEl
 
   const showVoices = () => {
     voice = playback.showVoices(voicesFor(spoken), voice);
+    if (voice === undefined) halt();
   };
 
   /** Ends playback and clears the highlight. */
@@ -91,7 +92,7 @@ function start(controls: HTMLElement, playbackRoot: HTMLElement, columns: HTMLEl
 
   columns.addEventListener("click", (event) => {
     const phrase = spokenPhraseFrom(event.target);
-    if (phrase !== undefined) play([phrase]);
+    if (phrase !== undefined && voice !== undefined) play([phrase]);
 
     const tapped = wordTargetFrom(event.target);
 
@@ -113,7 +114,7 @@ function start(controls: HTMLElement, playbackRoot: HTMLElement, columns: HTMLEl
     if (event.key !== "Enter" && event.key !== " ") return;
 
     const phrase = spokenPhraseFrom(event.target);
-    if (phrase === undefined) return;
+    if (phrase === undefined || voice === undefined) return;
 
     event.preventDefault();
     play([phrase]);

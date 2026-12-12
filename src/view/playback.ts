@@ -8,7 +8,11 @@ export interface PlaybackHandlers {
 }
 
 export interface PlaybackControls {
-  /** Refills the voice picker and returns the voice it ends up showing. */
+  /**
+   * Refills the voice picker and returns the voice it ends up showing. With no voice for the
+   * language, Play and Stop are disabled too, since the platform would otherwise read the text in a
+   * voice for some other language.
+   */
   showVoices(voices: readonly Voice[], preferred: string | undefined): string | undefined;
   setPlaying(playing: boolean): void;
 }
@@ -69,6 +73,14 @@ export function renderPlaybackControls(
   const stop = button("Stop", "btn", handlers.onStop);
   stop.disabled = true;
 
+  let available = false;
+  let playing = false;
+
+  const update = () => {
+    play.disabled = !available || playing;
+    stop.disabled = !available || !playing;
+  };
+
   const buttons = document.createElement("div");
   buttons.className = "buttons";
   buttons.append(play, stop);
@@ -83,6 +95,8 @@ export function renderPlaybackControls(
         none.textContent = "No voice for this language";
         voice.replaceChildren(none);
         voice.disabled = true;
+        available = false;
+        update();
         return undefined;
       }
 
@@ -93,6 +107,8 @@ export function renderPlaybackControls(
         return option;
       }));
       voice.disabled = false;
+      available = true;
+      update();
 
       const chosen = voices.find((v) => v.name === preferred) ??
         voices.find((v) => v.isDefault) ?? voices[0];
@@ -101,9 +117,9 @@ export function renderPlaybackControls(
       return chosen.name;
     },
 
-    setPlaying(playing) {
-      play.disabled = playing;
-      stop.disabled = !playing;
+    setPlaying(value) {
+      playing = value;
+      update();
     },
   };
 }
