@@ -3,8 +3,9 @@ import type { PrayerSource } from "../core/text.ts";
 /**
  * Concept ids restart at 1 in each Stanza. Annotation is morpheme by morpheme: a prefix or particle
  * carrying its own meaning gets its own id, a word fusing two meanings carries both ids, and a word
- * the other languages have no counterpart for carries none. An idiom keeps one shared id across its
- * words, because its parts do not carry the meaning separately.
+ * the other languages have no counterpart for carries none. Where two languages use different
+ * constructions for the same thing, so that no word on one side answers to a word on the other, the
+ * whole expression carries one shared id.
  */
 export const hailMary: PrayerSource = {
   id: "hail-mary",
@@ -23,8 +24,9 @@ export const hailMary: PrayerSource = {
         "{the|} {Lord|6} {is|9} {with|7} {thee|8}.",
       ],
       es: [
-        // "May God save thee" is an idiom for the greeting, so its three words share id 1. te is
-        // also the addressee in its own right.
+        // Spanish greets with a whole clause, "may God save thee", where English and Latin use a
+        // single word, so the three words share id 1 rather than any one of them standing for the
+        // greeting. te is also the addressee in its own right.
         "{Dios|1} {te|1,8} {salve|1}, {María|2}",
         "{llena|3} {eres|} {de|5} {gracia|4}",
         "{el|} {Señor|6} {es|9} {contigo|7,8}.",
