@@ -3,9 +3,9 @@ import { hailMary } from "../prayers/hail_mary.ts";
 import {
   estimatedCharIndex,
   type Lang,
-  type Phrase,
   parsePhrase,
   parsePrayer,
+  type Phrase,
   wordsAt,
 } from "./text.ts";
 
