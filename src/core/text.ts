@@ -26,6 +26,11 @@ export const LANG_NAMES: Readonly<Record<Lang, string>> = {
 export interface PrayerSource {
   readonly id: string;
   readonly name: Readonly<Record<Lang, string>>;
+  /**
+   * Declared rather than inferred from the markup, so that annotating one Stanza of an unaligned
+   * Prayer cannot silently make it look ready.
+   */
+  readonly status: "aligned" | "text-only";
   readonly stanzas: readonly Readonly<Record<Lang, readonly string[]>>[];
 }
 
@@ -120,6 +125,84 @@ export function parsePrayer(source: PrayerSource): PrayerText {
     stanzaCount: source.stanzas.length,
     phrases,
   };
+}
+
+export interface PrayerReport {
+  /** Mistakes in the data that would make the Prayer render or align wrongly. */
+  readonly errors: readonly string[];
+  /** Things that are probably mistakes but could be genuine, such as a one-sided Concept. */
+  readonly warnings: readonly string[];
+}
+
+const STRAY_MARKUP = /[{}|]/;
+
+/** Checks a Prayer's data for the mistakes that hand annotation makes easy. */
+export function validatePrayer(source: PrayerSource): PrayerReport {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+
+  if (source.stanzas.length === 0) errors.push(`${source.id} has no Stanzas`);
+
+  source.stanzas.forEach((stanza, s) => {
+    const where = `${source.id} Stanza ${s + 1}`;
+    const langsOf = new Map<number, Set<Lang>>();
+
+    for (const lang of LANGS) {
+      const phrases = stanza[lang] ?? [];
+
+      // The data is Stanza-major, so a language missing a Stanza shows up as an empty one.
+      if (phrases.length === 0) errors.push(`${where} has no ${lang} Phrases`);
+
+      phrases.forEach((markup, p) => {
+        const at = `${where}, ${lang} Phrase ${p + 1}`;
+        const matches = [...markup.matchAll(MARKUP)];
+
+        if (source.status === "aligned" && matches.length === 0) {
+          errors.push(`${at} is aligned but carries no word markup`);
+        }
+        if (source.status === "text-only" && matches.length > 0) {
+          errors.push(`${at} is text-only but carries word markup`);
+        }
+        if (STRAY_MARKUP.test(markup.replaceAll(MARKUP, ""))) {
+          errors.push(`${at} has unbalanced markup`);
+        }
+
+        for (const match of matches) {
+          for (const part of match[2].split(",")) {
+            if (part.trim() === "") continue;
+
+            const id = Number(part.trim());
+            if (!Number.isInteger(id) || id < 1) {
+              errors.push(`${at} gives "${match[1]}" the malformed Concept "${part}"`);
+              continue;
+            }
+
+            if (!langsOf.has(id)) langsOf.set(id, new Set());
+            langsOf.get(id)?.add(lang);
+          }
+        }
+      });
+    }
+
+    // Ids restart at 1 in every Stanza, so a gap usually means numbering carried over from another
+    // Stanza, and the Concept would then stand for something different here.
+    const ids = [...langsOf.keys()].sort((a, b) => a - b);
+    const missing = ids.length === 0 ? [] : Array.from({ length: ids.at(-1) ?? 0 }, (_, i) => i + 1)
+      .filter((id) => !langsOf.has(id));
+
+    if (missing.length > 0) {
+      errors.push(`${where} skips Concepts ${missing.join(", ")}; ids restart at 1 in each Stanza`);
+    }
+
+    for (const id of ids) {
+      const langs = [...langsOf.get(id) ?? []];
+      if (langs.length === 1) {
+        warnings.push(`${where}: Concept ${id} appears only in ${langs[0]}, so it aligns nothing`);
+      }
+    }
+  });
+
+  return { errors, warnings };
 }
 
 /** The positions of one Stanza's Phrases in a language, in order. */

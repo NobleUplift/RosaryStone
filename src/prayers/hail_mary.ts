@@ -15,6 +15,7 @@ export const hailMary: PrayerSource = {
     ja: "アヴェ・マリア",
     la: "Ave Maria",
   },
+  status: "aligned",
   stanzas: [
     {
       // 1 greeting, 2 Mary, 3 full, 4 grace, 5 of, 6 Lord, 7 with, 8 thee, 9 is

@@ -43,6 +43,31 @@ h1 {
   max-width: 70ch;
 }
 
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pill {
+  font: 600 15px Inter, sans-serif;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pill[aria-pressed="true"] {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: var(--bg);
+  cursor: default;
+}
+
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
@@ -109,6 +134,7 @@ input[type="range"] {
 select:focus-visible,
 input:focus-visible,
 .btn:focus-visible,
+.pill:focus-visible,
 .phrase:focus-visible,
 .word:focus-visible {
   outline: 3px solid var(--lit);

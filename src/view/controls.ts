@@ -36,6 +36,42 @@ function asLang(value: string, fallback: Lang): Lang {
   return LANGS.find((lang) => lang === value) ?? fallback;
 }
 
+export interface PrayerPill {
+  readonly id: string;
+  readonly label: string;
+}
+
+/**
+ * One pill per Prayer, since the Prayer is the control changed most often and a dropdown would
+ * hide the choices behind a tap.
+ */
+export function renderPrayerPills(
+  root: HTMLElement,
+  prayers: readonly PrayerPill[],
+  selected: string,
+  onChange: (id: string) => void,
+): void {
+  const pills = prayers.map(({ id, label }) => {
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "pill";
+    pill.textContent = label;
+    pill.setAttribute("aria-pressed", String(id === selected));
+
+    pill.addEventListener("click", () => {
+      if (pill.getAttribute("aria-pressed") === "true") return;
+      for (const other of pills) other.setAttribute("aria-pressed", String(other === pill));
+      onChange(id);
+    });
+
+    return pill;
+  });
+
+  root.setAttribute("role", "group");
+  root.setAttribute("aria-label", "Prayer");
+  root.replaceChildren(...pills);
+}
+
 /**
  * The spoken and follow language pickers. Latin is offered only as a follow language, and the same
  * language in both is permitted rather than policed.
