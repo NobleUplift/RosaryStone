@@ -36,16 +36,18 @@ Deno.test("speaking 'grace' in English highlights 恵み in the Japanese column"
 });
 
 Deno.test("one spoken word can highlight several words in the follow language", () => {
-  assertEquals(lights("en", "ja", "grace").aligned, ["恵み", "に"]);
+  // Spanish greets with an idiom, "may God save thee", whose three words carry the greeting
+  // together rather than any one of them carrying it.
+  assertEquals(lights("en", "es", "Hail").aligned, ["Dios", "te", "salve"]);
 });
 
 Deno.test("a spoken word highlights aligned words on a different Phrase of the same Stanza", () => {
-  // Japanese holds its verb to the end, so "pray" and お祈りください sit two Phrases apart.
+  // Japanese holds its verb to the end, so "pray" and 祈り sit two Phrases apart.
   const { ref, highlight } = lights("en", "ja", "pray");
   const elsewhere = highlight.aligned.filter((r) => r.phrase !== ref.phrase);
 
   assert(elsewhere.length > 0, "nothing lit on another Phrase of the Stanza");
-  assertEquals(wordsOf("ja", elsewhere), ["お祈りください"]);
+  assertEquals(wordsOf("ja", elsewhere), ["祈り"]);
 });
 
 Deno.test("a Concept does not reach outside its Stanza", () => {
@@ -100,5 +102,15 @@ Deno.test("Latin can be followed from English", () => {
 });
 
 Deno.test("choosing the same language in both columns still lights the aligned words", () => {
-  assertEquals(lights("en", "en", "grace").aligned, ["of", "grace"]);
+  assertEquals(lights("es", "es", "Dios").aligned, ["Dios", "te", "salve"]);
+});
+
+Deno.test("a function word with no counterpart lights nothing", () => {
+  // Japanese states no article and English marks no topic, so neither can be shown a partner.
+  assertEquals(lights("en", "ja", "the").aligned, []);
+  assertEquals(lights("ja", "en", "は").aligned, []);
+});
+
+Deno.test("a fused verb carries both the predicate and the copula", () => {
+  assertEquals(lights("ja", "en", "祝福されています").aligned, ["blessed", "is"]);
 });

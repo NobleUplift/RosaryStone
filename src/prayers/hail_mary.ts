@@ -1,8 +1,10 @@
 import type { PrayerSource } from "../core/text.ts";
 
 /**
- * Concept ids restart at 1 in each Stanza. The annotation is carried over from the prototype,
- * where it was assigned by hand against all four languages at once.
+ * Concept ids restart at 1 in each Stanza. Annotation is morpheme by morpheme: a prefix or particle
+ * carrying its own meaning gets its own id, a word fusing two meanings carries both ids, and a word
+ * the other languages have no counterpart for carries none. An idiom keeps one shared id across its
+ * words, because its parts do not carry the meaning separately.
  */
 export const hailMary: PrayerSource = {
   id: "hail-mary",
@@ -14,79 +16,92 @@ export const hailMary: PrayerSource = {
   },
   stanzas: [
     {
+      // 1 greeting, 2 Mary, 3 full, 4 grace, 5 of, 6 Lord, 7 with, 8 thee, 9 is
       en: [
         "{Hail|1} {Mary|2}",
-        "{full|3} {of|4} {grace|4}",
-        "{the|5} {Lord|5} {is|6} {with|6} {thee|6}.",
+        "{full|3} {of|5} {grace|4}",
+        "{the|} {Lord|6} {is|9} {with|7} {thee|8}.",
       ],
       es: [
-        "{Dios|1} {te|1} {salve|1}, {María|2}",
-        "{llena|3} {eres|3} {de|4} {gracia|4}",
-        "{el|5} {Señor|5} {es|6} {contigo|6}.",
+        // "May God save thee" is an idiom for the greeting, so its three words share id 1. te is
+        // also the addressee in its own right.
+        "{Dios|1} {te|1,8} {salve|1}, {María|2}",
+        "{llena|3} {eres|} {de|5} {gracia|4}",
+        "{el|} {Señor|6} {es|9} {contigo|7,8}.",
       ],
       ja: [
         "{アヴェ|1}・{マリア|2}",
         // 方 is an honorific noun rather than a name, and the other three languages state no noun
-        // here at all, so it carries no Concept and aligns with nothing.
-        "{恵み|4}{に|4}{満ちた|3}{方|}",
-        "{主|5}{は|5}{あなた|6}{とともに|6}{おられます|6}。",
+        // here at all, so it carries no Concept.
+        "{恵み|4}{に|5}{満ちた|3}{方|}",
+        "{主|6}{は|}{あなた|8}{とともに|7}{おられます|9}。",
       ],
       la: [
         "{Ave|1} {Maria|2}",
-        "{gratia|4} {plena|3}",
-        "{Dominus|5} {tecum|6}.",
+        // gratia is ablative, so it fuses the "of" into the noun.
+        "{gratia|4,5} {plena|3}",
+        // tecum is te plus cum, and Latin states no copula.
+        "{Dominus|6} {tecum|7,8}.",
       ],
     },
     {
+      // 1 blessed (Mary), 2 thou, 3 art, 4 among, 5 women, 6 and, 7 blessed (Jesus), 8 is,
+      // 9 fruit, 10 of, 11 thy, 12 womb, 13 Jesus
       en: [
-        "{Blessed|1} {art|2} {thou|2} {among|3} {women|4}",
-        "{and|5} {blessed|6} {is|6} {the|7} {fruit|7} {of|11} {thy|9} {womb|8} {Jesus|10}.",
+        "{Blessed|1} {art|3} {thou|2} {among|4} {women|5}",
+        "{and|6} {blessed|7} {is|8} {the|} {fruit|9} {of|10} {thy|11} {womb|12} {Jesus|13}.",
       ],
       es: [
-        "{Bendita|1} {tú|2} {eres|2} {entre|3} {todas|3} {las|4} {mujeres|4}",
-        "{y|5} {bendito|6} {es|6} {el|7} {fruto|7} {de|11} {tu|9} {vientre|8}, {Jesús|10}.",
+        "{Bendita|1} {tú|2} {eres|3} {entre|4} {todas|} {las|} {mujeres|5}",
+        "{y|6} {bendito|7} {es|8} {el|} {fruto|9} {de|10} {tu|11} {vientre|12}, {Jesús|13}.",
       ],
       ja: [
-        "{あなた|2}{は|2}{女|4}{のうちで|3}{祝福され|1}",
-        // ご and 胎内 are split so the honorific carries "thy" on its own. 胎内 means the womb and
-        // nothing else, and a learner tapping "thy" should not see it light up.
-        "{ご|9}{胎内|8}{の|11}{御子|7}{イエス|10}{も|5}{祝福されています|6}。",
+        "{あなた|2}{は|}{女|5}{のうちで|4}{祝福され|1}",
+        // ご carries the "thy" and 胎内 means only the womb. 御 honours Jesus rather than marking
+        // a possessor, so unlike ご it has no counterpart. 祝福されています fuses blessed and is.
+        "{ご|11}{胎内|12}{の|10}{御|}{子|9}{イエス|13}{も|}{祝福されています|7,8}。",
       ],
       la: [
-        "{Benedicta|1} {tu|2} {in|3} {mulieribus|4}",
-        // ventris is already genitive, so unlike Japanese it genuinely fuses "of" into the noun
-        // and cannot be split without breaking the word.
-        "{et|5} {benedictus|6} {fructus|7} {ventris|8,11} {tui|9}, {Iesus|10}.",
+        "{Benedicta|1} {tu|2} {in|4} {mulieribus|5}",
+        // ventris is genitive, fusing the "of" into the womb.
+        "{et|6} {benedictus|7} {fructus|9} {ventris|10,12} {tui|11}, {Iesus|13}.",
       ],
     },
     {
+      // 1 holy, 2 Mary, 3 mother, 4 of (God), 5 God, 6 pray, 7 for, 8 us, 9 sinners, 10 now,
+      // 11 and, 12 at, 13 hour, 14 of (death), 15 our, 16 death, 17 amen
       en: [
         "{Holy|1} {Mary|2}",
-        "{Mother|3} {of|4} {God|4}",
-        "{pray|5} {for|6} {us|7} {sinners|8}",
-        "{now|9} {and|10} {at|11} {the|11} {hour|11} {of|12} {our|13} {death|12}",
-        "{Amen|14}.",
+        "{Mother|3} {of|4} {God|5}",
+        "{pray|6} {for|7} {us|8} {sinners|9}",
+        "{now|10} {and|11} {at|12} {the|} {hour|13} {of|14} {our|15} {death|16}",
+        "{Amen|17}.",
       ],
       es: [
         "{Santa|1} {María|2}",
-        "{Madre|3} {de|4} {Dios|4}",
-        "{ruega|5} {por|6} {nosotros|7} {pecadores|8}",
-        "{ahora|9} {y|10} {en|11} {la|11} {hora|11} {de|12} {nuestra|13} {muerte|12}",
-        "{Amén|14}.",
+        "{Madre|3} {de|4} {Dios|5}",
+        "{ruega|6} {por|7} {nosotros|8} {pecadores|9}",
+        "{ahora|10} {y|11} {en|12} {la|} {hora|13} {de|14} {nuestra|15} {muerte|16}",
+        "{Amén|17}.",
       ],
       ja: [
-        "{神|4}{の|4}{母|3}{聖|1}{マリア|2}",
-        "{わたしたち|7}{罪びと|8}{のために|6}",
-        "{今|9}{も|10}、{死|12}{を迎える|12}{時|11}{も|10}",
-        "{お祈りください|5}",
-        "{アーメン|14}。",
+        "{神|5}{の|4}{母|3}{聖|1}{マリア|2}",
+        "{わたしたち|8}{罪びと|9}{のために|7}",
+        // も...も coordinates here, which is the work "and" does. Japanese restructures "the hour
+        // of our death" as "the time of meeting death", so を迎える answers to nothing in English.
+        "{今|10}{も|11}、{死|16}{を迎える|}{時|13}{も|11}",
+        // お and ください are the honorific request pattern; 祈り is the praying itself.
+        "{お|}{祈り|6}{ください|}",
+        "{アーメン|17}。",
       ],
       la: [
         "{Sancta|1} {Maria|2}",
-        "{Mater|3} {Dei|4}",
-        "{ora|5} {pro|6} {nobis|7} {peccatoribus|8}",
-        "{nunc|9} {et|10} {in|11} {hora|11} {mortis|12} {nostrae|13}",
-        "{Amen|14}.",
+        // Dei is genitive, fusing the "of" into God.
+        "{Mater|3} {Dei|4,5}",
+        "{ora|6} {pro|7} {nobis|8} {peccatoribus|9}",
+        // mortis is genitive in the same way, and nostrae agrees with it.
+        "{nunc|10} {et|11} {in|12} {hora|13} {mortis|14,16} {nostrae|15}",
+        "{Amen|17}.",
       ],
     },
   ],
