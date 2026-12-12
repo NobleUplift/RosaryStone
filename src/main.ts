@@ -1,7 +1,7 @@
 import { highlightFor, type Lang, parsePrayer } from "./core/text.ts";
-import { hailMary } from "./prayers/hail_mary.ts";
+import { PRAYERS } from "./prayers/all.ts";
 import { onVoicesChanged, speak, stop, voicesFor } from "./speech/speech.ts";
-import { renderLanguagePickers } from "./view/controls.ts";
+import { renderLanguagePickers, renderPrayerPills } from "./view/controls.ts";
 import {
   applyHighlight,
   clearHighlight,
@@ -13,7 +13,7 @@ import {
 } from "./view/interlinear.ts";
 import { renderPlaybackControls } from "./view/playback.ts";
 
-const text = parsePrayer(hailMary);
+const texts = PRAYERS.map(parsePrayer);
 
 /** The breath between one Phrase and the next. */
 const PAUSE_MS = 500;
@@ -22,7 +22,13 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function start(controls: HTMLElement, playbackRoot: HTMLElement, columns: HTMLElement): void {
+function start(
+  pills: HTMLElement,
+  controls: HTMLElement,
+  playbackRoot: HTMLElement,
+  columns: HTMLElement,
+): void {
+  let text = texts.find((t) => t.id === "hail-mary") ?? texts[0];
   let spoken: Lang = "en";
   let follow: Lang = "la";
   let voice: string | undefined;
@@ -81,6 +87,17 @@ function start(controls: HTMLElement, playbackRoot: HTMLElement, columns: HTMLEl
     playback.setPlaying(false);
   }
 
+  renderPrayerPills(
+    pills,
+    texts.map((t) => ({ id: t.id, label: t.name.en })),
+    text.id,
+    (id) => {
+      halt();
+      text = texts.find((t) => t.id === id) ?? text;
+      renderColumns(columns, text, spoken, follow);
+    },
+  );
+
   renderLanguagePickers(controls, { spoken, follow }, (choice) => {
     halt();
     if (choice.spoken !== spoken) voice = undefined;
@@ -125,13 +142,14 @@ function start(controls: HTMLElement, playbackRoot: HTMLElement, columns: HTMLEl
   renderColumns(columns, text, spoken, follow);
 }
 
+const pills = document.querySelector("#prayers");
 const controls = document.querySelector("#controls");
 const playback = document.querySelector("#playback");
 const columns = document.querySelector("#columns");
 
 if (
-  controls instanceof HTMLElement && playback instanceof HTMLElement &&
-  columns instanceof HTMLElement
+  pills instanceof HTMLElement && controls instanceof HTMLElement &&
+  playback instanceof HTMLElement && columns instanceof HTMLElement
 ) {
-  start(controls, playback, columns);
+  start(pills, controls, playback, columns);
 }

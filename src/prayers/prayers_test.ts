@@ -1,0 +1,88 @@
+import { assert, assertEquals } from "@std/assert";
+import {
+  highlightFor,
+  type Lang,
+  parsePrayer,
+  type PrayerSource,
+  validatePrayer,
+} from "../core/text.ts";
+import { PRAYERS } from "./all.ts";
+import { signOfTheCross } from "./sign_of_the_cross.ts";
+
+for (const prayer of PRAYERS) {
+  Deno.test(`the ${prayer.name.en} passes validation`, () => {
+    const { errors, warnings } = validatePrayer(prayer);
+
+    // A one-sided Concept can be a genuine gap, so it is surfaced without failing the run.
+    for (const warning of warnings) console.warn(`warning: ${warning}`);
+    assertEquals(errors, []);
+  });
+}
+
+Deno.test("every Prayer has a distinct id", () => {
+  const ids = PRAYERS.map((prayer) => prayer.id);
+  assertEquals(new Set(ids).size, ids.length);
+});
+
+/** A one-Stanza aligned Prayer whose languages can be overridden one at a time. */
+function fixture(overrides: Partial<Record<Lang, readonly string[]>>): PrayerSource {
+  return {
+    id: "fixture",
+    name: { en: "Fixture", es: "Fixture", ja: "Fixture", la: "Fixture" },
+    status: "aligned",
+    stanzas: [{
+      en: ["{Amen|1}."],
+      es: ["{Amén|1}."],
+      ja: ["{アーメン|1}。"],
+      la: ["{Amen|1}."],
+      ...overrides,
+    }],
+  };
+}
+
+Deno.test("a language missing a Stanza fails validation", () => {
+  assert(validatePrayer(fixture({ ja: [] })).errors.length > 0);
+});
+
+Deno.test("an aligned Prayer with an unmarked Phrase fails validation", () => {
+  assert(validatePrayer(fixture({ la: ["Amen."] })).errors.length > 0);
+});
+
+Deno.test("a text-only Prayer carrying word markup fails validation", () => {
+  assert(validatePrayer({ ...fixture({}), status: "text-only" }).errors.length > 0);
+});
+
+Deno.test("a Concept numbered as if carried over from another Stanza fails validation", () => {
+  // Ids restart at 1 in each Stanza, so a Stanza that starts at 7 has borrowed its numbering.
+  const borrowed = fixture({
+    en: ["{Amen|7}."],
+    es: ["{Amén|7}."],
+    ja: ["{アーメン|7}。"],
+    la: ["{Amen|7}."],
+  });
+
+  assert(validatePrayer(borrowed).errors.length > 0);
+});
+
+Deno.test("a malformed Concept or stray brace fails validation", () => {
+  assert(validatePrayer(fixture({ en: ["{Amen|x}."] })).errors.length > 0);
+  assert(validatePrayer(fixture({ en: ["{Amen|1}}."] })).errors.length > 0);
+});
+
+Deno.test("a Concept in only one language is a warning, not a failure", () => {
+  const report = validatePrayer(fixture({ en: ["{Amen|1} {indeed|2}."] }));
+
+  assertEquals(report.errors, []);
+  assertEquals(report.warnings.length, 1);
+});
+
+Deno.test("Japanese の in the Sign of the Cross answers to all three English 'of's", () => {
+  // Japanese lists the three Persons and attaches one の to the whole list.
+  const text = parsePrayer(signOfTheCross);
+  const phrase = text.phrases.ja[0];
+  const no = phrase.words.findIndex((word) => word.text === "の");
+  const lit = highlightFor(text, "ja", "en", 0, [no]).aligned
+    .map((ref) => text.phrases.en[ref.phrase].words[ref.word].text);
+
+  assertEquals(lit, ["of", "of", "of"]);
+});
