@@ -167,6 +167,47 @@ export function wordsAt(
   return next >= 0 ? [next] : [];
 }
 
+/** Rough characters per second at rate 1. Japanese packs a syllable or more into each character. */
+const CHARS_PER_SECOND: Readonly<Record<Lang, number>> = {
+  en: 14,
+  es: 15,
+  ja: 7,
+  la: 14,
+};
+
+const PAUSE = /[,.;:!?、。，！？]/;
+
+/** How many extra characters' worth of time a voice spends breathing at punctuation. */
+const PAUSE_WEIGHT = 4;
+
+/**
+ * Where a voice speaking `phrase` is likely to be after `elapsedMs`, for devices that never report
+ * it. Returns the character index a word event would have carried: the start of the last word
+ * reached, so a word stays lit through the pause after it rather than the next one lighting early.
+ */
+export function estimatedCharIndex(
+  phrase: Phrase,
+  lang: Lang,
+  rate: number,
+  elapsedMs: number,
+): number {
+  const reached = (elapsedMs / 1000) * CHARS_PER_SECOND[lang] * rate;
+  let at = phrase.words[0]?.start ?? 0;
+  let spent = 0;
+  let char = 0;
+
+  for (const word of phrase.words) {
+    for (; char < word.start; char++) {
+      spent += PAUSE.test(phrase.text[char]) ? 1 + PAUSE_WEIGHT : 1;
+    }
+
+    if (spent > reached) break;
+    at = word.start;
+  }
+
+  return at;
+}
+
 /**
  * The words to light when the given words of `from` are being said or tapped: those words, and
  * every word of `to` in the same Stanza that shares a Concept with them. Concepts are scoped to a
