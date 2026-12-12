@@ -68,7 +68,48 @@ select {
   color: var(--ink);
 }
 
+.playback {
+  margin-top: 12px;
+}
+
+input[type="range"] {
+  min-height: 44px;
+  width: 100%;
+  accent-color: var(--rose);
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  flex: 1;
+  font: 600 16px Inter, sans-serif;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn-play {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: var(--bg);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 select:focus-visible,
+input:focus-visible,
+.btn:focus-visible,
+.phrase:focus-visible,
 .word:focus-visible {
   outline: 3px solid var(--lit);
   outline-offset: 2px;
@@ -107,6 +148,10 @@ select:focus-visible,
   margin: 0;
   padding: 6px;
   border-radius: 8px;
+}
+
+.col-spoken .phrase {
+  cursor: pointer;
 }
 
 .col-follow .phrase {

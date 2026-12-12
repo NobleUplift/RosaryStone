@@ -30,6 +30,14 @@ function wordId(column: Column, ref: WordRef): string {
 function renderPhrase(column: Column, phrase: Phrase, at: number, newStanza: boolean): HTMLElement {
   const element = document.createElement("p");
   element.className = newStanza ? "phrase phrase-stanza" : "phrase";
+  element.dataset.column = column;
+  element.dataset.phrase = String(at);
+
+  // A spoken Phrase is spoken alone when tapped, so it is reachable from the keyboard as well.
+  if (column === "spoken") {
+    element.tabIndex = 0;
+    element.setAttribute("role", "button");
+  }
 
   let cursor = 0;
 
@@ -169,4 +177,20 @@ export function wordTargetFrom(target: EventTarget | null): WordTarget | undefin
     column: column === "follow" ? "follow" : "spoken",
     ref: { phrase: Number(phrase), word: Number(index) },
   };
+}
+
+/** The spoken Phrase a tap or key press landed in, if it landed in one. */
+export function spokenPhraseFrom(target: EventTarget | null): number | undefined {
+  if (!(target instanceof Element)) return undefined;
+
+  const phrase = target.closest<HTMLElement>(".phrase[data-column='spoken']");
+  if (phrase?.dataset.phrase === undefined) return undefined;
+
+  return Number(phrase.dataset.phrase);
+}
+
+/** Scrolls a spoken Phrase into view if it is not already. */
+export function revealPhrase(root: HTMLElement, phrase: number): void {
+  root.querySelector(`.phrase[data-column='spoken'][data-phrase='${phrase}']`)
+    ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }

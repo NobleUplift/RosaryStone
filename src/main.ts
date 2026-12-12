@@ -1,31 +1,102 @@
 import { highlightFor, type Lang, parsePrayer } from "./core/text.ts";
 import { hailMary } from "./prayers/hail_mary.ts";
+import { onVoicesChanged, speak, stop, voicesFor } from "./speech/speech.ts";
 import { renderLanguagePickers } from "./view/controls.ts";
 import {
   applyHighlight,
   clearHighlight,
   litWords,
   renderColumns,
+  revealPhrase,
+  spokenPhraseFrom,
   wordTargetFrom,
 } from "./view/interlinear.ts";
+import { renderPlaybackControls } from "./view/playback.ts";
 
 const text = parsePrayer(hailMary);
 
-function start(controls: HTMLElement, columns: HTMLElement): void {
+/** The breath between one Phrase and the next. */
+const PAUSE_MS = 500;
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function start(controls: HTMLElement, playbackRoot: HTMLElement, columns: HTMLElement): void {
   let spoken: Lang = "en";
   let follow: Lang = "la";
+  let voice: string | undefined;
+  let rate = 1;
+  let session = 0;
+
+  const playback = renderPlaybackControls(playbackRoot, rate, {
+    onPlay: () => play(text.phrases[spoken].map((_, i) => i)),
+    onStop: () => halt(),
+    onVoice: (name) => voice = name,
+    onRate: (value) => rate = value,
+  });
+
+  const showVoices = () => {
+    voice = playback.showVoices(voicesFor(spoken), voice);
+  };
+
+  /** Ends playback and clears the highlight. */
+  function halt(): void {
+    session++;
+    stop();
+    clearHighlight(columns);
+    playback.setPlaying(false);
+  }
+
+  /** Speaks the given Phrases of the spoken language in order, one utterance each. */
+  async function play(phrases: readonly number[]): Promise<void> {
+    halt();
+    const mine = session;
+    playback.setPlaying(true);
+
+    for (const [n, at] of phrases.entries()) {
+      if (n > 0) await delay(PAUSE_MS);
+      if (mine !== session) return;
+
+      revealPhrase(columns, at);
+
+      const outcome = await speak(
+        text.phrases[spoken][at],
+        { lang: spoken, voice, rate },
+        (words) => {
+          if (mine !== session) return;
+          applyHighlight(
+            columns,
+            litWords("spoken", highlightFor(text, spoken, follow, at, words)),
+          );
+        },
+      );
+
+      if (mine !== session) return;
+      clearHighlight(columns);
+      if (outcome !== "ended") break;
+    }
+
+    playback.setPlaying(false);
+  }
 
   renderLanguagePickers(controls, { spoken, follow }, (choice) => {
+    halt();
+    if (choice.spoken !== spoken) voice = undefined;
     spoken = choice.spoken;
     follow = choice.follow;
+    showVoices();
     renderColumns(columns, text, spoken, follow);
   });
 
   columns.addEventListener("click", (event) => {
+    const phrase = spokenPhraseFrom(event.target);
+    if (phrase !== undefined) play([phrase]);
+
     const tapped = wordTargetFrom(event.target);
 
     if (tapped === undefined) {
-      clearHighlight(columns);
+      if (phrase === undefined) clearHighlight(columns);
       return;
     }
 
@@ -38,12 +109,28 @@ function start(controls: HTMLElement, columns: HTMLElement): void {
     );
   });
 
+  columns.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+
+    const phrase = spokenPhraseFrom(event.target);
+    if (phrase === undefined) return;
+
+    event.preventDefault();
+    play([phrase]);
+  });
+
+  onVoicesChanged(showVoices);
+  showVoices();
   renderColumns(columns, text, spoken, follow);
 }
 
 const controls = document.querySelector("#controls");
+const playback = document.querySelector("#playback");
 const columns = document.querySelector("#columns");
 
-if (controls instanceof HTMLElement && columns instanceof HTMLElement) {
-  start(controls, columns);
+if (
+  controls instanceof HTMLElement && playback instanceof HTMLElement &&
+  columns instanceof HTMLElement
+) {
+  start(controls, playback, columns);
 }
