@@ -15,6 +15,11 @@ export interface PlaybackControls {
    */
   showVoices(voices: readonly Voice[], preferred: string | undefined): string | undefined;
   setPlaying(playing: boolean): void;
+  /**
+   * Whether the current Prayer can be played at all. A text-only Prayer cannot, and says so beside
+   * the buttons rather than leaving them disabled without a reason.
+   */
+  setPlayable(playable: boolean): void;
 }
 
 function formatRate(rate: number): string {
@@ -73,17 +78,24 @@ export function renderPlaybackControls(
   const stop = button("Stop", "btn", handlers.onStop);
   stop.disabled = true;
 
+  const soon = document.createElement("span");
+  soon.className = "coming-soon";
+  soon.textContent = "Coming Soon";
+  soon.hidden = true;
+
   let available = false;
+  let playable = true;
   let playing = false;
 
   const update = () => {
-    play.disabled = !available || playing;
+    play.disabled = !available || !playable || playing;
     stop.disabled = !available || !playing;
+    soon.hidden = playable;
   };
 
   const buttons = document.createElement("div");
   buttons.className = "buttons";
-  buttons.append(play, stop);
+  buttons.append(play, stop, soon);
 
   root.replaceChildren(voiceField, speedField, buttons);
 
@@ -119,6 +131,11 @@ export function renderPlaybackControls(
 
     setPlaying(value) {
       playing = value;
+      update();
+    },
+
+    setPlayable(value) {
+      playable = value;
       update();
     },
   };

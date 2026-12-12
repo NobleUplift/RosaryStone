@@ -2,11 +2,14 @@ import { assert, assertEquals } from "@std/assert";
 import {
   highlightFor,
   type Lang,
+  LANGS,
   parsePrayer,
   type PrayerSource,
   validatePrayer,
 } from "../core/text.ts";
 import { PRAYERS } from "./all.ts";
+import { apostlesCreed } from "./apostles_creed.ts";
+import { hailHolyQueen } from "./hail_holy_queen.ts";
 import { signOfTheCross } from "./sign_of_the_cross.ts";
 
 for (const prayer of PRAYERS) {
@@ -18,6 +21,27 @@ for (const prayer of PRAYERS) {
     assertEquals(errors, []);
   });
 }
+
+for (const prayer of PRAYERS.filter((p) => p.status === "text-only")) {
+  Deno.test(`the text-only ${prayer.name.en} carries no word markup`, () => {
+    // Plain strings, so no word boundary is guessed, least of all in Japanese.
+    const text = parsePrayer(prayer);
+
+    for (const lang of LANGS) {
+      for (const phrase of text.phrases[lang]) assertEquals(phrase.words, []);
+    }
+  });
+}
+
+Deno.test("the Apostles' Creed and Hail Holy Queen ship text-only", () => {
+  assertEquals(apostlesCreed.status, "text-only");
+  assertEquals(hailHolyQueen.status, "text-only");
+});
+
+Deno.test("a parsed Prayer keeps its declared status", () => {
+  assertEquals(parsePrayer(hailHolyQueen).status, "text-only");
+  assertEquals(parsePrayer(signOfTheCross).status, "aligned");
+});
 
 Deno.test("every Prayer has a distinct id", () => {
   const ids = PRAYERS.map((prayer) => prayer.id);

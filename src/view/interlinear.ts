@@ -27,14 +27,20 @@ function wordId(column: Column, ref: WordRef): string {
 }
 
 /** The words of one Phrase, as highlightable spans with the plain text left between them. */
-function renderPhrase(column: Column, phrase: Phrase, at: number, newStanza: boolean): HTMLElement {
+function renderPhrase(
+  column: Column,
+  phrase: Phrase,
+  at: number,
+  newStanza: boolean,
+  playable: boolean,
+): HTMLElement {
   const element = document.createElement("p");
   element.className = newStanza ? "phrase phrase-stanza" : "phrase";
   element.dataset.column = column;
   element.dataset.phrase = String(at);
 
   // A spoken Phrase is spoken alone when tapped, so it is reachable from the keyboard as well.
-  if (column === "spoken") {
+  if (column === "spoken" && playable) {
     element.tabIndex = 0;
     element.setAttribute("role", "button");
   }
@@ -81,8 +87,9 @@ function renderColumn(
   rowsPerStanza: readonly number[],
   totalRows: number,
 ): HTMLElement {
+  const playable = text.status === "aligned";
   const element = document.createElement("div");
-  element.className = `col col-${column}`;
+  element.className = playable ? `col col-${column}` : `col col-${column} col-text-only`;
   element.lang = lang;
   element.style.gridRow = `1 / span ${totalRows}`;
 
@@ -101,7 +108,7 @@ function renderColumn(
       element.append(
         at === undefined
           ? renderPad(newStanza)
-          : renderPhrase(column, text.phrases[lang][at], at, newStanza),
+          : renderPhrase(column, text.phrases[lang][at], at, newStanza, playable),
       );
     }
   });

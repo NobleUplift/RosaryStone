@@ -18,6 +18,9 @@ export const LANG_NAMES: Readonly<Record<Lang, string>> = {
   la: "Latina",
 };
 
+/** Whether a Prayer's words are annotated with Concepts, and so whether it can be played. */
+export type PrayerStatus = "aligned" | "text-only";
+
 /**
  * A Prayer as it is written: one entry per Stanza, each holding every language's Phrases as
  * markup. Stanza-major because Concept ids are scoped to a Stanza, so annotating one means
@@ -30,7 +33,7 @@ export interface PrayerSource {
    * Declared rather than inferred from the markup, so that annotating one Stanza of an unaligned
    * Prayer cannot silently make it look ready.
    */
-  readonly status: "aligned" | "text-only";
+  readonly status: PrayerStatus;
   readonly stanzas: readonly Readonly<Record<Lang, readonly string[]>>[];
 }
 
@@ -54,6 +57,7 @@ export interface Phrase {
 export interface PrayerText {
   readonly id: string;
   readonly name: Readonly<Record<Lang, string>>;
+  readonly status: PrayerStatus;
   readonly stanzaCount: number;
   readonly phrases: Readonly<Record<Lang, readonly Phrase[]>>;
 }
@@ -122,6 +126,7 @@ export function parsePrayer(source: PrayerSource): PrayerText {
   return {
     id: source.id,
     name: source.name,
+    status: source.status,
     stanzaCount: source.stanzas.length,
     phrases,
   };

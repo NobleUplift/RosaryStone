@@ -58,6 +58,8 @@ function start(
   /** Speaks the given Phrases of the spoken language in order, one utterance each. */
   async function play(phrases: readonly number[]): Promise<void> {
     halt();
+    if (text.status !== "aligned") return;
+
     const mine = session;
     playback.setPlaying(true);
 
@@ -89,11 +91,16 @@ function start(
 
   renderPrayerPills(
     pills,
-    texts.map((t) => ({ id: t.id, label: t.name.en })),
+    texts.map((t) => ({
+      id: t.id,
+      label: t.name.en,
+      badge: t.status === "text-only" ? "text only" : undefined,
+    })),
     text.id,
     (id) => {
       halt();
       text = texts.find((t) => t.id === id) ?? text;
+      playback.setPlayable(text.status === "aligned");
       renderColumns(columns, text, spoken, follow);
     },
   );

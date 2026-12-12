@@ -39,6 +39,8 @@ function asLang(value: string, fallback: Lang): Lang {
 export interface PrayerPill {
   readonly id: string;
   readonly label: string;
+  /** Shown as a small tag after the label, such as "text only". */
+  readonly badge?: string;
 }
 
 /**
@@ -51,11 +53,18 @@ export function renderPrayerPills(
   selected: string,
   onChange: (id: string) => void,
 ): void {
-  const pills = prayers.map(({ id, label }) => {
+  const pills = prayers.map(({ id, label, badge }) => {
     const pill = document.createElement("button");
     pill.type = "button";
     pill.className = "pill";
     pill.textContent = label;
+
+    if (badge !== undefined) {
+      const tag = document.createElement("span");
+      tag.className = "pill-badge";
+      tag.textContent = badge;
+      pill.append(" ", tag);
+    }
     pill.setAttribute("aria-pressed", String(id === selected));
 
     pill.addEventListener("click", () => {
