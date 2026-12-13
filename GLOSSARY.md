@@ -41,7 +41,8 @@ The two-column reading itself: one language beside another, phrase facing phrase
 The language read aloud, and the one whose words drive the highlighting.
 
 **Follow language**:
-The language shown alongside, never read aloud. Latin is only ever a follow language.
+The language shown alongside, never read aloud. Any language can be either; one can be spoken only
+where the device has a voice for it.
 
 ### Devotions
 

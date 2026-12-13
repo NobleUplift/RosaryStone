@@ -1,6 +1,13 @@
 import { assert, assertEquals } from "@std/assert";
 import { hailMary } from "../prayers/hail_mary.ts";
-import { highlightFor, type Lang, parsePrayer, type WordRef, wordsAt } from "./text.ts";
+import {
+  highlightFor,
+  type Lang,
+  parsePrayer,
+  voiceSpeaks,
+  type WordRef,
+  wordsAt,
+} from "./text.ts";
 
 const text = parsePrayer(hailMary);
 
@@ -113,4 +120,15 @@ Deno.test("a function word with no counterpart lights nothing", () => {
 
 Deno.test("a fused verb carries both the predicate and the copula", () => {
   assertEquals(lights("ja", "en", "祝福されています").aligned, ["blessed", "is"]);
+});
+
+Deno.test("a voice matches its language whatever region or separator the platform reports", () => {
+  for (const tag of ["la", "la-VA", "LA_va", "la-Latn"]) assert(voiceSpeaks(tag, "la"), tag);
+  for (const tag of ["en-US", "es_MX", "ja-JP"]) assert(voiceSpeaks(tag, tag.slice(0, 2) as Lang));
+});
+
+Deno.test("a voice does not match a language that only shares its first letters", () => {
+  assert(!voiceSpeaks("lat", "la"));
+  assert(!voiceSpeaks("lv-LV", "la"));
+  assert(!voiceSpeaks("eng", "en"));
 });

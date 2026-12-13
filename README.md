@@ -47,8 +47,9 @@ shows you how two languages carry the same meaning differently.
 Runs entirely in the browser and is served from GitHub Pages. No backend, no account, no network
 calls of our own.
 
-Spoken languages: English, Spanish, Japanese. Latin is a follow language only, read but never
-spoken.
+Every language can be spoken or followed: English, Spanish, Japanese and Latin. A language is
+spoken with whatever voices the device has installed, so Latin is read aloud only on a device with
+a Latin voice. Without a voice for the spoken language, playback stays disabled.
 
 ## Status
 

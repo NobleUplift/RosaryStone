@@ -8,15 +8,21 @@ export type Lang = "en" | "es" | "ja" | "la";
 
 export const LANGS: readonly Lang[] = ["en", "es", "ja", "la"];
 
-/** Latin is never a spoken language, only a follow language. */
-export const SPOKEN_LANGS: readonly Lang[] = ["en", "es", "ja"];
-
 export const LANG_NAMES: Readonly<Record<Lang, string>> = {
   en: "English",
   es: "Español",
   ja: "日本語",
   la: "Latina",
 };
+
+/**
+ * Whether a voice's BCP 47 tag, as the platform reports it, speaks `lang`. Only the primary subtag
+ * counts, so a regional voice such as `la-VA` or `es-MX` matches, and some platforms separate the
+ * subtags with an underscore.
+ */
+export function voiceSpeaks(tag: string, lang: Lang): boolean {
+  return tag.toLowerCase().split(/[-_]/)[0] === lang;
+}
 
 /** Whether a Prayer's words are annotated with Concepts, and so whether it can be played. */
 export type PrayerStatus = "aligned" | "text-only";
