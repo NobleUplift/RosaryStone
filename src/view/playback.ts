@@ -1,3 +1,4 @@
+import { type Repeat, repeatLabel, REPEATS } from "../core/repeat.ts";
 import type { Voice } from "../speech/speech.ts";
 
 export interface PlaybackHandlers {
@@ -5,6 +6,7 @@ export interface PlaybackHandlers {
   readonly onStop: () => void;
   readonly onVoice: (name: string) => void;
   readonly onRate: (rate: number) => void;
+  readonly onRepeat: (repeat: Repeat) => void;
 }
 
 export interface PlaybackControls {
@@ -36,10 +38,47 @@ function button(label: string, className: string, onClick: () => void): HTMLButt
   return element;
 }
 
-/** The voice picker, the speed control, and Play and Stop. */
+/** One button per count, since there are only four and a dropdown would hide them. */
+function repeatField(selected: Repeat, onChange: (repeat: Repeat) => void): HTMLDivElement {
+  const choices = REPEATS.map((repeat) => {
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.className = "repeat";
+    choice.textContent = repeatLabel(repeat);
+    if (repeat === "forever") choice.setAttribute("aria-label", "Until stopped");
+    choice.setAttribute("aria-pressed", String(repeat === selected));
+
+    choice.addEventListener("click", () => {
+      if (choice.getAttribute("aria-pressed") === "true") return;
+      for (const other of choices) other.setAttribute("aria-pressed", String(other === choice));
+      onChange(repeat);
+    });
+
+    return choice;
+  });
+
+  const name = document.createElement("span");
+  name.id = "repeat-name";
+  name.textContent = "Repeat";
+
+  const row = document.createElement("div");
+  row.className = "field-row";
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-labelledby", name.id);
+  row.append(...choices);
+
+  const field = document.createElement("div");
+  field.className = "field";
+  field.append(name, row);
+
+  return field;
+}
+
+/** The voice picker, the speed control, the repeat count, and Play and Stop. */
 export function renderPlaybackControls(
   root: HTMLElement,
   rate: number,
+  repeat: Repeat,
   handlers: PlaybackHandlers,
 ): PlaybackControls {
   const voice = document.createElement("select");
@@ -97,7 +136,7 @@ export function renderPlaybackControls(
   buttons.className = "buttons";
   buttons.append(play, stop, soon);
 
-  root.replaceChildren(voiceField, speedField, buttons);
+  root.replaceChildren(voiceField, speedField, repeatField(repeat, handlers.onRepeat), buttons);
 
   return {
     showVoices(voices, preferred) {
