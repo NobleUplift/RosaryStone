@@ -6,7 +6,9 @@ export interface LanguageChoice {
 }
 
 interface Picker {
-  readonly field: HTMLLabelElement;
+  readonly field: HTMLDivElement;
+  /** The row holding the select, which a button can share. */
+  readonly row: HTMLDivElement;
   readonly select: HTMLSelectElement;
 }
 
@@ -22,14 +24,19 @@ function picker(id: string, label: string, langs: readonly Lang[], selected: Lan
     select.append(option);
   }
 
-  const name = document.createElement("span");
+  const name = document.createElement("label");
+  name.htmlFor = id;
   name.textContent = label;
 
-  const field = document.createElement("label");
-  field.className = "field";
-  field.append(name, select);
+  const row = document.createElement("div");
+  row.className = "field-row";
+  row.append(select);
 
-  return { field, select };
+  const field = document.createElement("div");
+  field.className = "field";
+  field.append(name, row);
+
+  return { field, row, select };
 }
 
 function asLang(value: string, fallback: Lang): Lang {
@@ -82,8 +89,9 @@ export function renderPrayerPills(
 }
 
 /**
- * The spoken and follow language pickers. Latin is offered only as a follow language, and the same
- * language in both is permitted rather than policed.
+ * The spoken and follow language pickers, with a button that swaps them. Latin is offered only as a
+ * follow language, so the swap is unavailable while Latin is followed. The same language in both
+ * is permitted rather than policed.
  */
 export function renderLanguagePickers(
   root: HTMLElement,
@@ -93,15 +101,35 @@ export function renderLanguagePickers(
   const spoken = picker("spoken-lang", "Spoken", SPOKEN_LANGS, choice.spoken);
   const follow = picker("follow-lang", "Follow", LANGS, choice.follow);
 
+  const swap = document.createElement("button");
+  swap.type = "button";
+  swap.className = "swap";
+  swap.textContent = "⇄";
+  swap.title = "Swap spoken and follow languages";
+  swap.setAttribute("aria-label", swap.title);
+  spoken.row.append(swap);
+
+  const current = (): LanguageChoice => ({
+    spoken: asLang(spoken.select.value, choice.spoken),
+    follow: asLang(follow.select.value, choice.follow),
+  });
+
   const announce = () => {
-    onChange({
-      spoken: asLang(spoken.select.value, choice.spoken),
-      follow: asLang(follow.select.value, choice.follow),
-    });
+    const now = current();
+    swap.disabled = !SPOKEN_LANGS.includes(now.follow);
+    onChange(now);
   };
+
+  swap.addEventListener("click", () => {
+    const { spoken: was, follow: will } = current();
+    spoken.select.value = will;
+    follow.select.value = was;
+    announce();
+  });
 
   spoken.select.addEventListener("change", announce);
   follow.select.addEventListener("change", announce);
 
+  swap.disabled = !SPOKEN_LANGS.includes(choice.follow);
   root.replaceChildren(spoken.field, follow.field);
 }
