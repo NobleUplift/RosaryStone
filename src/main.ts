@@ -1,7 +1,23 @@
 import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
-import { highlightFor, type Lang, parsePrayer } from "./core/text.ts";
+import { highlightFor, type Lang, parsePrayer, type Phrase } from "./core/text.ts";
+import {
+  failureNotice,
+  faultOf,
+  noVoiceNotice,
+  platformOf,
+  standIn,
+  standInNotice,
+} from "./core/voice.ts";
 import { PRAYERS } from "./prayers/all.ts";
-import { onVoicesChanged, speak, stop, voicesFor } from "./speech/speech.ts";
+import {
+  onVoicesChanged,
+  type Outcome,
+  speak,
+  speechSupported,
+  stop,
+  voicesFor,
+  voicesListed,
+} from "./speech/speech.ts";
 import { renderLanguagePickers, renderPrayerPills } from "./view/controls.ts";
 import {
   applyHighlight,
@@ -15,6 +31,15 @@ import {
 import { renderPlaybackControls } from "./view/playback.ts";
 
 const texts = PRAYERS.map(parsePrayer);
+
+/** What a voice says the moment it is chosen: the closing Amen of the Sign of the Cross. */
+const probe = texts.find((t) => t.id === "sign-of-the-cross");
+
+/**
+ * How long to wait for a platform that never announces its voices before concluding it has none,
+ * rather than warning on every page load before the list arrives.
+ */
+const VOICES_SETTLE_MS = 2000;
 
 /** The breath between one Phrase and the next at 1.0×, scaled by the speed like the voice is. */
 const PAUSE_MS = 500;
@@ -34,6 +59,7 @@ function start(
   controls: HTMLElement,
   playbackRoot: HTMLElement,
   position: HTMLElement,
+  notice: HTMLElement,
   columns: HTMLElement,
 ): void {
   let text = texts.find((t) => t.id === "hail-mary") ?? texts[0];
@@ -44,17 +70,44 @@ function start(
   let repeat: Repeat = 1;
   let session = 0;
 
+  const platform = platformOf(navigator.userAgent, navigator.maxTouchPoints);
+  /** Voices that failed on this page, so falling back never returns to one. */
+  const broken = new Set<string>();
+  let voicesSettled = false;
+  let warnedNoVoice = false;
+
+  const notify = (message: string | undefined) => {
+    notice.textContent = message ?? "";
+    notice.hidden = message === undefined;
+    warnedNoVoice = false;
+  };
+
   const playback = renderPlaybackControls(playbackRoot, rate, repeat, {
     onPlay: () => play(text.phrases[spoken].map((_, i) => i), repeat),
     onStop: () => halt(),
-    onVoice: (name) => voice = name,
+    onVoice: (name) => {
+      voice = name;
+      broken.delete(name);
+      notify(undefined);
+      sayAmen();
+    },
     onRate: (value) => rate = value,
     onRepeat: (value) => repeat = value,
   });
 
   const showVoices = () => {
     voice = playback.showVoices(voicesFor(spoken), voice);
-    if (voice === undefined) halt();
+
+    if (voice !== undefined) {
+      if (warnedNoVoice) notify(undefined);
+      return;
+    }
+
+    halt();
+    if (voicesListed() || voicesSettled) {
+      notify(noVoiceNotice(platform, spoken, speechSupported()));
+      warnedNoVoice = true;
+    }
   };
 
   /** The Prayer's name, or with a repetition given, which one is playing. */
@@ -71,6 +124,44 @@ function start(
     showPosition();
   }
 
+  /**
+   * Speaks a Phrase in the chosen voice, and if that voice fails, in each other working voice of
+   * the spoken language in turn until one speaks or none is left. Every change of voice is shown in
+   * the picker and explained in the notice.
+   */
+  async function speakAnyVoice(
+    phrase: Phrase,
+    mine: number,
+    onWord: (words: readonly number[]) => void,
+  ): Promise<Outcome> {
+    for (;;) {
+      const outcome = await speak(phrase, { lang: spoken, voice, rate }, onWord);
+      if (mine !== session || typeof outcome === "string") return outcome;
+
+      const failed = voice;
+      const next = failed !== undefined && faultOf(outcome.failed) !== "device"
+        ? standIn(voicesFor(spoken), broken.add(failed))
+        : undefined;
+
+      if (failed === undefined || next === undefined) {
+        notify(failureNotice(failed, outcome.failed, platform, spoken));
+        return outcome;
+      }
+
+      voice = playback.showVoices(voicesFor(spoken), next);
+      notify(standInNotice(failed, next, outcome.failed, platform, spoken));
+    }
+  }
+
+  /** Says Amen in the voice just chosen, so the choice is heard and known to work. */
+  async function sayAmen(): Promise<void> {
+    const amen = probe?.phrases[spoken].at(-1);
+    if (amen === undefined) return;
+
+    halt();
+    await speakAnyVoice(amen, session, () => {});
+  }
+
   /** Speaks the given Phrases once, in order. Whether every one of them was spoken through. */
   async function speakPhrases(phrases: readonly number[], mine: number): Promise<boolean> {
     for (const [n, at] of phrases.entries()) {
@@ -79,9 +170,9 @@ function start(
 
       revealPhrase(columns, at);
 
-      const outcome = await speak(
+      const outcome = await speakAnyVoice(
         text.phrases[spoken][at],
-        { lang: spoken, voice, rate },
+        mine,
         (words) => {
           if (mine !== session) return;
           applyHighlight(
@@ -142,7 +233,10 @@ function start(
 
   renderLanguagePickers(controls, { spoken, follow }, (choice) => {
     halt();
-    if (choice.spoken !== spoken) voice = undefined;
+    if (choice.spoken !== spoken) {
+      voice = undefined;
+      notify(undefined);
+    }
     spoken = choice.spoken;
     follow = choice.follow;
     showVoices();
@@ -181,6 +275,10 @@ function start(
 
   onVoicesChanged(showVoices);
   showVoices();
+  setTimeout(() => {
+    voicesSettled = true;
+    showVoices();
+  }, VOICES_SETTLE_MS);
   showPosition();
   renderColumns(columns, text, spoken, follow);
 }
@@ -189,12 +287,13 @@ const pills = document.querySelector("#prayers");
 const controls = document.querySelector("#controls");
 const playback = document.querySelector("#playback");
 const position = document.querySelector("#position");
+const notice = document.querySelector("#notice");
 const columns = document.querySelector("#columns");
 
 if (
   pills instanceof HTMLElement && controls instanceof HTMLElement &&
   playback instanceof HTMLElement && position instanceof HTMLElement &&
-  columns instanceof HTMLElement
+  notice instanceof HTMLElement && columns instanceof HTMLElement
 ) {
-  start(pills, controls, playback, position, columns);
+  start(pills, controls, playback, position, notice, columns);
 }

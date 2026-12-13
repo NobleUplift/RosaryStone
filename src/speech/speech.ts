@@ -24,8 +24,11 @@ export interface SpeakOptions {
   readonly rate: number;
 }
 
-/** How a call to `speak` finished. */
-export type Outcome = "ended" | "stopped" | "failed";
+/**
+ * How a call to `speak` finished. A failure carries the browser's own reason, which is empty when
+ * it gives none.
+ */
+export type Outcome = "ended" | "stopped" | { readonly failed: string };
 
 /** Used when no voice is chosen, so the platform still picks one in the right language. */
 const LOCALES: Readonly<Record<Lang, string>> = {
@@ -57,6 +60,16 @@ function speaks(voice: SpeechSynthesisVoice, lang: Lang): boolean {
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Whether this browser can speak at all. */
+export function speechSupported(): boolean {
+  return synth !== undefined;
+}
+
+/** Whether the platform has listed its voices yet, for any language. */
+export function voicesListed(): boolean {
+  return synth !== undefined && synth.getVoices().length > 0;
 }
 
 export function voicesFor(lang: Lang): readonly Voice[] {
@@ -97,7 +110,7 @@ export async function speak(
   options: SpeakOptions,
   onWord: (words: readonly number[]) => void,
 ): Promise<Outcome> {
-  if (synth === undefined) return "failed";
+  if (synth === undefined) return { failed: "" };
 
   stop();
   const mine = run;
@@ -181,8 +194,8 @@ export async function speak(
       if (mine === run) finish("ended");
       else quiet();
     };
-    utterance.onerror = () => {
-      if (mine === run) finish("failed");
+    utterance.onerror = (event) => {
+      if (mine === run) finish({ failed: event.error ?? "" });
       else quiet();
     };
 

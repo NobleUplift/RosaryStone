@@ -211,6 +211,19 @@ input:focus-visible,
   outline-offset: 2px;
 }
 
+/* Something the device got in the way of: a voice that changed, or one that cannot be had. As wide
+   as both columns together, so it spans the band like they do, and set as far below the controls as
+   the position line is below it. */
+.notice {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--rose);
+  border-radius: 8px;
+  background: var(--card);
+}
+
 /* Holds the Prayer's name even when idle, so the columns never shift when playback starts. */
 .position {
   font: 600 17px/1.4 "Noto Serif", serif;
