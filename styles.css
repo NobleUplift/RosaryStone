@@ -212,16 +212,16 @@ input:focus-visible,
 }
 
 /* Something the device got in the way of: a voice that changed, or one that cannot be had. As wide
-   as the spoken column beneath it, which is half the band less half the column gap. */
+   as both columns together, so it spans the band like they do, and set as far below the controls as
+   the position line is below it. */
 .notice {
   font-size: 14px;
   line-height: 1.5;
-  margin: 12px 0 0;
+  margin: 18px 0 0;
   padding: 10px 12px;
   border: 1px solid var(--rose);
   border-radius: 8px;
   background: var(--card);
-  width: calc((100% - 12px) / 2);
 }
 
 /* Holds the Prayer's name even when idle, so the columns never shift when playback starts. */
@@ -327,10 +327,6 @@ input:focus-visible,
 
   .col {
     padding: 4px 4px 8px;
-  }
-
-  .notice {
-    width: calc((100% - 8px) / 2);
   }
 
   .phrase {
