@@ -1,4 +1,5 @@
 import type { PrayerSource } from "../core/text.ts";
+import { GLORY_BE_SOURCES } from "./sources.ts";
 
 export const gloryBe: PrayerSource = {
   id: "glory-be",
@@ -9,6 +10,7 @@ export const gloryBe: PrayerSource = {
     la: "Gloria Patri",
   },
   status: "aligned",
+  sources: GLORY_BE_SOURCES,
   stanzas: [
     {
       // 1 glory, 2 to (Father), 3 Father, 4 and (Son), 5 to (Son), 6 Son, 7 and (Spirit),

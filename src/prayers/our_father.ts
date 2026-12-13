@@ -1,4 +1,5 @@
 import type { PrayerSource } from "../core/text.ts";
+import { OUR_FATHER_SOURCES } from "./sources.ts";
 
 export const ourFather: PrayerSource = {
   id: "our-father",
@@ -9,6 +10,7 @@ export const ourFather: PrayerSource = {
     la: "Pater Noster",
   },
   status: "aligned",
+  sources: OUR_FATHER_SOURCES,
   stanzas: [
     {
       // 1 our, 2 Father, 3 who, 4 art, 5 in, 6 heaven, 7 hallowed, 8 be, 9 thy, 10 name

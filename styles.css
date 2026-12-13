@@ -206,6 +206,25 @@ input:focus-visible,
   color: var(--mute);
 }
 
+.source {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin: 6px 4px 0;
+}
+
+.source-spoken {
+  grid-column: 1;
+}
+
+.source-follow {
+  grid-column: 2;
+}
+
+.source a {
+  color: var(--rose);
+}
+
 .phrase-stanza {
   margin-top: 18px;
 }

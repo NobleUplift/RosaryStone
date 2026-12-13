@@ -1,4 +1,5 @@
 import type { PrayerSource } from "../core/text.ts";
+import { SIGN_OF_THE_CROSS_SOURCES } from "./sources.ts";
 
 export const signOfTheCross: PrayerSource = {
   id: "sign-of-the-cross",
@@ -9,6 +10,7 @@ export const signOfTheCross: PrayerSource = {
     la: "Signum Crucis",
   },
   status: "aligned",
+  sources: SIGN_OF_THE_CROSS_SOURCES,
   stanzas: [
     {
       // 1 in, 2 name, 3 of (Father), 4 Father, 5 and (Son), 6 of (Son), 7 Son, 8 and (Spirit),
@@ -29,7 +31,7 @@ export const signOfTheCross: PrayerSource = {
       ja: [
         // Japanese names all three Persons first and attaches one の to the whole list, so that
         // single particle does the work of all three "of"s. 聖霊 fuses Holy and Spirit.
-        "{父|4}{と|5}{子|7}{と|8}{聖霊|10,11}{の|3,6,9}{御|}{名|2}{によって|1}。",
+        "{父|4}{と|5}{子|7}{と|8}{聖霊|10,11}{の|3,6,9}{み|}{名|2}{によって|1}。",
         "{アーメン|12}。",
       ],
       la: [

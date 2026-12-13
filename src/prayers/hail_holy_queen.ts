@@ -1,4 +1,5 @@
 import type { PrayerSource } from "../core/text.ts";
+import { HAIL_HOLY_QUEEN_SOURCES } from "./sources.ts";
 
 /** Not yet annotated: plain Phrases, in four Stanzas of greeting, lament, petition and praise. */
 export const hailHolyQueen: PrayerSource = {
@@ -10,18 +11,19 @@ export const hailHolyQueen: PrayerSource = {
     la: "Salve Regina",
   },
   status: "text-only",
+  sources: HAIL_HOLY_QUEEN_SOURCES,
   stanzas: [
     {
       en: [
         "Hail, holy Queen, Mother of mercy,",
-        "our life, our sweetness and our hope.",
+        "Hail our life, our sweetness and our hope!",
       ],
       es: [
         "Dios te salve, Reina y Madre de misericordia,",
         "vida, dulzura y esperanza nuestra; Dios te salve.",
       ],
       ja: [
-        "元后、あわれみ深い母、",
+        "元后、あわれみの母、",
         "われらのいのち、喜び、希望。",
       ],
       la: [
@@ -42,11 +44,11 @@ export const hailHolyQueen: PrayerSource = {
       ],
       ja: [
         "旅路からあなたに叫ぶエバの子、",
-        "嘆きながら泣きながらも",
+        "なげきながら、泣きながらも、",
         "涙の谷にあなたを慕う。",
       ],
       la: [
-        "Ad te clamamus, exsules filii Hevae.",
+        "Ad te clamamus, exsules filii Evae.",
         "Ad te suspiramus,",
         "gementes et flentes in hac lacrimarum valle.",
       ],
@@ -65,9 +67,9 @@ export const hailHolyQueen: PrayerSource = {
         "muéstranos a Jesús, fruto bendito de tu vientre.",
       ],
       ja: [
-        "われらのためにとりなすかたよ、",
+        "われらのためにとりなす方、",
         "あわれみの目をわれらに注ぎ、",
-        "とうといあなたの子イエスを",
+        "尊いあなたの子イエスを",
         "旅路の果てに示してください。",
       ],
       la: [
@@ -80,7 +82,7 @@ export const hailHolyQueen: PrayerSource = {
     {
       en: ["O clement, O loving, O sweet Virgin Mary."],
       es: ["¡Oh clementísima, oh piadosa, oh dulce Virgen María!"],
-      ja: ["寛容、恩愛、喜びあふれるおとめマリア。"],
+      ja: ["おお、いつくしみ、恵み溢れる、", "喜びのおとめマリア。"],
       la: ["O clemens, O pia, O dulcis Virgo Maria."],
     },
   ],
