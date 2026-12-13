@@ -15,7 +15,7 @@ import { renderPlaybackControls } from "./view/playback.ts";
 
 const texts = PRAYERS.map(parsePrayer);
 
-/** The breath between one Phrase and the next. */
+/** The breath between one Phrase and the next at 1.0×, scaled by the speed like the voice is. */
 const PAUSE_MS = 500;
 
 function delay(ms: number): Promise<void> {
@@ -62,7 +62,7 @@ function start(
     playback.setPlaying(true);
 
     for (const [n, at] of phrases.entries()) {
-      if (n > 0) await delay(PAUSE_MS);
+      if (n > 0) await delay(PAUSE_MS / rate);
       if (mine !== session) return;
 
       revealPhrase(columns, at);
