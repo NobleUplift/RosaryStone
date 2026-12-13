@@ -86,16 +86,17 @@ Deno.test("a text-only Prayer carrying word markup fails validation", () => {
   assert(validatePrayer({ ...fixture({}), status: "text-only" }).errors.length > 0);
 });
 
-Deno.test("a Concept numbered as if carried over from another Stanza fails validation", () => {
-  // Ids restart at 1 in each Stanza, so a Stanza that starts at 7 has borrowed its numbering.
-  const borrowed = fixture({
-    en: ["{Amen|7}."],
-    es: ["{Amén|7}."],
-    ja: ["{アーメン|7}。"],
-    la: ["{Amen|7}."],
-  });
+Deno.test("a gap left by a retired Concept passes validation", () => {
+  // Removing a Concept must not force every later id in the Stanza to be renumbered.
+  const report = validatePrayer(fixture({
+    en: ["{Amen|1} {indeed|2} {truly|4}."],
+    es: ["{Amén|1} {de verdad|2} {sí|4}."],
+    ja: ["{アーメン|1}{本当に|2}{まことに|4}。"],
+    la: ["{Amen|1} {vere|2} {sane|4}."],
+  }));
 
-  assert(validatePrayer(borrowed).errors.length > 0);
+  assertEquals(report.errors, []);
+  assertEquals(report.warnings, []);
 });
 
 Deno.test("a malformed Concept or stray brace fails validation", () => {

@@ -2,7 +2,7 @@ import type { PrayerSource } from "../core/text.ts";
 import { HAIL_MARY_SOURCES } from "./sources.ts";
 
 /**
- * Concept ids restart at 1 in each Stanza. Annotation is morpheme by morpheme: a prefix or particle
+ * Each Stanza numbers its own Concept ids from 1. Annotation is morpheme by morpheme: a prefix or particle
  * carrying its own meaning gets its own id, a word fusing two meanings carries both ids, and a word
  * the other languages have no counterpart for carries none. Where two languages use different
  * constructions for the same thing, so that no word on one side answers to a word on the other, the

@@ -24,8 +24,9 @@ _Avoid_: Line, sentence
 
 **Concept**:
 A meaning that words in different languages can share, written as an id inside the word markup
-`{word|concepts}`. Scoped to one Stanza, so ids restart at 1 in each. A word may carry several
-concepts or none.
+`{word|concepts}`. Scoped to one Stanza, so each Stanza numbers its own from 1. A new Concept takes
+the next unused id, and a retired one leaves a gap that nothing has to fill. A word may carry
+several concepts or none.
 _Avoid_: Unit, sense, meaning, gloss
 
 **Aligned**:

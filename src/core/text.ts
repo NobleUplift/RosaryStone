@@ -214,15 +214,7 @@ export function validatePrayer(source: PrayerSource): PrayerReport {
       });
     }
 
-    // Ids restart at 1 in every Stanza, so a gap usually means numbering carried over from another
-    // Stanza, and the Concept would then stand for something different here.
     const ids = [...langsOf.keys()].sort((a, b) => a - b);
-    const missing = ids.length === 0 ? [] : Array.from({ length: ids.at(-1) ?? 0 }, (_, i) => i + 1)
-      .filter((id) => !langsOf.has(id));
-
-    if (missing.length > 0) {
-      errors.push(`${where} skips Concepts ${missing.join(", ")}; ids restart at 1 in each Stanza`);
-    }
 
     for (const id of ids) {
       const langs = [...langsOf.get(id) ?? []];

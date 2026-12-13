@@ -28,6 +28,10 @@ means reading all four languages of the same Stanza at once.
 Concepts are scoped to a Stanza rather than a Prayer, so ids stay small and local, at the cost that
 a word cannot align with a word in a different Stanza.
 
+Ids need not be contiguous. A new Concept takes the next unused id in its Stanza, and removing one
+leaves a gap rather than renumbering the ids after it in every language. Alignment compares ids as a
+set and never counts through them, so a gap changes nothing a user sees.
+
 Unannotated prayers are supported deliberately: a Prayer with `status: 'text-only'` can be read in
 both columns with no concepts at all. The Apostles' Creed and the Hail Holy Queen ship this way,
 which lets transcription and annotation happen as separate pieces of work.
