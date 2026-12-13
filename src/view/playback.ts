@@ -1,4 +1,5 @@
 import { type Repeat, repeatLabel, REPEATS } from "../core/repeat.ts";
+import { RATE_MAX, RATE_MIN, RATE_STEP } from "../core/settings.ts";
 import type { Voice } from "../speech/speech.ts";
 
 export interface PlaybackHandlers {
@@ -95,9 +96,9 @@ export function renderPlaybackControls(
   const speed = document.createElement("input");
   speed.id = "rate";
   speed.type = "range";
-  speed.min = "0.5";
-  speed.max = "1.5";
-  speed.step = "0.1";
+  speed.min = String(RATE_MIN);
+  speed.max = String(RATE_MAX);
+  speed.step = String(RATE_STEP);
   speed.value = String(rate);
 
   const speedName = document.createElement("span");
