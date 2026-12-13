@@ -1,4 +1,5 @@
 import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
+import { type Settings, settingsFrom } from "./core/settings.ts";
 import { highlightFor, type Lang, parsePrayer, type Phrase } from "./core/text.ts";
 import {
   failureNotice,
@@ -8,6 +9,8 @@ import {
   standIn,
   standInNotice,
 } from "./core/voice.ts";
+import { loadSettings, saveSettings } from "./device/storage.ts";
+import { keepAwake } from "./device/wake_lock.ts";
 import { PRAYERS } from "./prayers/all.ts";
 import {
   onVoicesChanged,
@@ -62,12 +65,18 @@ function start(
   notice: HTMLElement,
   columns: HTMLElement,
 ): void {
-  let text = texts.find((t) => t.id === "hail-mary") ?? texts[0];
-  let spoken: Lang = "en";
-  let follow: Lang = "la";
+  const ids = texts.map((t) => t.id);
+  const saved = settingsFrom(ids, loadSettings(ids));
+
+  let text = texts.find((t) => t.id === saved.prayer) ?? texts[0];
+  let spoken: Lang = saved.spoken;
+  let follow: Lang = saved.follow;
+  /** The voice in use, which may be a stand-in for a chosen one that failed. */
   let voice: string | undefined;
-  let rate = 1;
-  let repeat: Repeat = 1;
+  /** The voice last chosen in the picker, kept even while the platform has yet to list it. */
+  let chosenVoice = saved.voice;
+  let rate = saved.rate;
+  let repeat: Repeat = saved.repeat;
   let session = 0;
 
   const platform = platformOf(navigator.userAgent, navigator.maxTouchPoints);
@@ -82,21 +91,44 @@ function start(
     warnedNoVoice = false;
   };
 
+  /** Every setting as it stands, in the form it is saved and shared in. */
+  const current = (): Settings => {
+    const settings: Settings = { spoken, follow, rate, prayer: text.id, repeat };
+    return chosenVoice === undefined ? settings : { ...settings, voice: chosenVoice };
+  };
+
+  const save = () => saveSettings(current());
+
   const playback = renderPlaybackControls(playbackRoot, rate, repeat, {
     onPlay: () => play(text.phrases[spoken].map((_, i) => i), repeat),
     onStop: () => halt(),
     onVoice: (name) => {
       voice = name;
+      chosenVoice = name;
       broken.delete(name);
       notify(undefined);
+      save();
       sayAmen();
     },
-    onRate: (value) => rate = value,
-    onRepeat: (value) => repeat = value,
+    onRate: (value) => {
+      rate = value;
+      save();
+    },
+    onRepeat: (value) => {
+      repeat = value;
+      save();
+    },
   });
 
+  /** Play and Stop follow playback, and the screen stays on for as long as it lasts. */
+  const setPlaying = (playing: boolean) => {
+    playback.setPlaying(playing);
+    keepAwake(playing);
+  };
+
   const showVoices = () => {
-    voice = playback.showVoices(voicesFor(spoken), voice);
+    const preferred = chosenVoice !== undefined && !broken.has(chosenVoice) ? chosenVoice : voice;
+    voice = playback.showVoices(voicesFor(spoken), preferred);
 
     if (voice !== undefined) {
       if (warnedNoVoice) notify(undefined);
@@ -120,7 +152,7 @@ function start(
     session++;
     stop();
     clearHighlight(columns);
-    playback.setPlaying(false);
+    setPlaying(false);
     showPosition();
   }
 
@@ -199,7 +231,7 @@ function start(
     if (text.status !== "aligned") return;
 
     const mine = session;
-    playback.setPlaying(true);
+    setPlaying(true);
 
     for (let repetition = 1;; repetition++) {
       if (repetition > 1) await delay(REPEAT_PAUSE_MS / rate);
@@ -210,7 +242,7 @@ function start(
     }
 
     if (mine !== session) return;
-    playback.setPlaying(false);
+    setPlaying(false);
     showPosition();
   }
 
@@ -225,6 +257,7 @@ function start(
     (id) => {
       halt();
       text = texts.find((t) => t.id === id) ?? text;
+      save();
       playback.setPlayable(text.status === "aligned");
       showPosition();
       renderColumns(columns, text, spoken, follow);
@@ -235,10 +268,12 @@ function start(
     halt();
     if (choice.spoken !== spoken) {
       voice = undefined;
+      chosenVoice = undefined;
       notify(undefined);
     }
     spoken = choice.spoken;
     follow = choice.follow;
+    save();
     showVoices();
     renderColumns(columns, text, spoken, follow);
   });
@@ -279,6 +314,7 @@ function start(
     voicesSettled = true;
     showVoices();
   }, VOICES_SETTLE_MS);
+  playback.setPlayable(text.status === "aligned");
   showPosition();
   renderColumns(columns, text, spoken, follow);
 }
