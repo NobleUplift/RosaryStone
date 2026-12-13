@@ -211,7 +211,8 @@ input:focus-visible,
   outline-offset: 2px;
 }
 
-/* Something the device got in the way of: a voice that changed, or one that cannot be had. */
+/* Something the device got in the way of: a voice that changed, or one that cannot be had. As wide
+   as the spoken column beneath it, which is half the band less half the column gap. */
 .notice {
   font-size: 14px;
   line-height: 1.5;
@@ -220,7 +221,7 @@ input:focus-visible,
   border: 1px solid var(--rose);
   border-radius: 8px;
   background: var(--card);
-  max-width: 70ch;
+  width: calc((100% - 12px) / 2);
 }
 
 /* Holds the Prayer's name even when idle, so the columns never shift when playback starts. */
@@ -326,6 +327,10 @@ input:focus-visible,
 
   .col {
     padding: 4px 4px 8px;
+  }
+
+  .notice {
+    width: calc((100% - 8px) / 2);
   }
 
   .phrase {
