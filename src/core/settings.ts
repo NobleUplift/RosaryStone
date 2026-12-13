@@ -1,7 +1,8 @@
 /**
- * The choices kept between visits, and how they are read back. Pure: the storage itself is the
- * caller's, so a value saved by an older version, or edited by hand, is checked here one field at a
- * time and only the fields that no longer make sense fall back to their defaults.
+ * The choices kept between visits, and how they are read back. Pure: where they are kept is the
+ * caller's concern. Every source is checked one field at a time, so a value saved by an older
+ * version or edited by hand drops only the fields that no longer make sense. Sources are layered
+ * over the defaults, a later one winning, so a value from a shared link can beat a saved one.
  */
 
 import { type Repeat, REPEATS } from "./repeat.ts";
@@ -31,24 +32,63 @@ export const RATE_MIN = 0.5;
 export const RATE_MAX = 1.5;
 export const RATE_STEP = 0.1;
 
-function lang(value: unknown, fallback: Lang): Lang {
-  return LANGS.find((l) => l === value) ?? fallback;
+function snapRate(value: number): number {
+  return Number((Math.round(value / RATE_STEP) * RATE_STEP).toFixed(1));
 }
 
-function rate(value: unknown): number {
-  if (typeof value !== "number" || !(value >= RATE_MIN && value <= RATE_MAX)) return DEFAULTS.rate;
-  return Number((Math.round(value / RATE_STEP) * RATE_STEP).toFixed(1));
+/**
+ * The fields of `fields` that hold a valid setting, typed, with everything else left out. `prayers`
+ * are the ids that exist now, since a saved Prayer may since have been renamed or removed.
+ */
+export function validSettings(
+  fields: Readonly<Record<string, unknown>>,
+  prayers: readonly string[],
+): Partial<Settings> {
+  const valid: { -readonly [K in keyof Settings]?: Settings[K] } = {};
+  const { spoken, follow, voice, rate, prayer, repeat } = fields;
+
+  const spokenLang = LANGS.find((l) => l === spoken);
+  if (spokenLang !== undefined) valid.spoken = spokenLang;
+
+  const followLang = LANGS.find((l) => l === follow);
+  if (followLang !== undefined) valid.follow = followLang;
+
+  if (typeof voice === "string" && voice !== "") valid.voice = voice;
+
+  if (typeof rate === "number" && rate >= RATE_MIN && rate <= RATE_MAX) {
+    valid.rate = snapRate(rate);
+  }
+
+  const prayerId = prayers.find((id) => id === prayer);
+  if (prayerId !== undefined) valid.prayer = prayerId;
+
+  const count = REPEATS.find((r) => r === repeat);
+  if (count !== undefined) valid.repeat = count;
+
+  return valid;
+}
+
+/**
+ * Complete settings from partial layers, each overriding the ones before it and the defaults
+ * beneath them all. A default Prayer that no longer exists gives way to the first that does.
+ */
+export function settingsFrom(
+  prayers: readonly string[],
+  ...layers: readonly Partial<Settings>[]
+): Settings {
+  const base: Settings = prayers.includes(DEFAULTS.prayer) || prayers.length === 0
+    ? DEFAULTS
+    : { ...DEFAULTS, prayer: prayers[0] };
+
+  return Object.assign({}, base, ...layers);
 }
 
 export function writeSettings(settings: Settings): string {
   return JSON.stringify(settings);
 }
 
-/**
- * Settings from what `writeSettings` stored, or from nothing on a first visit. `prayers` are the
- * ids that still exist, since a saved Prayer may since have been renamed or removed.
- */
-export function readSettings(raw: string | null, prayers: readonly string[]): Settings {
+/** The valid fields of what `writeSettings` stored, or none on a first visit. */
+export function readSettings(raw: string | null, prayers: readonly string[]): Partial<Settings> {
   let parsed: unknown;
   try {
     parsed = raw === null ? undefined : JSON.parse(raw);
@@ -56,17 +96,6 @@ export function readSettings(raw: string | null, prayers: readonly string[]): Se
     parsed = undefined;
   }
 
-  if (typeof parsed !== "object" || parsed === null) return DEFAULTS;
-  const saved = parsed as Record<string, unknown>;
-
-  const voice = typeof saved.voice === "string" && saved.voice !== "" ? saved.voice : undefined;
-
-  return {
-    spoken: lang(saved.spoken, DEFAULTS.spoken),
-    follow: lang(saved.follow, DEFAULTS.follow),
-    ...(voice === undefined ? {} : { voice }),
-    rate: rate(saved.rate),
-    prayer: prayers.find((id) => id === saved.prayer) ?? DEFAULTS.prayer,
-    repeat: REPEATS.find((r) => r === saved.repeat) ?? DEFAULTS.repeat,
-  };
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return {};
+  return validSettings(parsed as Record<string, unknown>, prayers);
 }

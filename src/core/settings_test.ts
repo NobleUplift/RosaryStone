@@ -1,5 +1,13 @@
-import { assertEquals } from "@std/assert";
-import { DEFAULTS, readSettings, type Settings, writeSettings } from "./settings.ts";
+import { assert, assertEquals } from "@std/assert";
+import { PRAYERS } from "../prayers/all.ts";
+import {
+  DEFAULTS,
+  readSettings,
+  type Settings,
+  settingsFrom,
+  validSettings,
+  writeSettings,
+} from "./settings.ts";
 
 const prayers = ["hail-mary", "our-father"];
 
@@ -13,7 +21,7 @@ const saved: Settings = {
 };
 
 Deno.test("settings survive a round trip", () => {
-  assertEquals(readSettings(writeSettings(saved), prayers), saved);
+  assertEquals(settingsFrom(prayers, readSettings(writeSettings(saved), prayers)), saved);
 });
 
 Deno.test("an open-ended repeat survives a round trip", () => {
@@ -22,37 +30,47 @@ Deno.test("an open-ended repeat survives a round trip", () => {
 });
 
 Deno.test("a first visit starts from the defaults", () => {
-  assertEquals(readSettings(null, prayers), DEFAULTS);
+  assertEquals(readSettings(null, prayers), {});
+  assertEquals(settingsFrom(prayers, readSettings(null, prayers)), DEFAULTS);
 });
 
-Deno.test("unreadable settings fall back to the defaults", () => {
-  assertEquals(readSettings("{not json", prayers), DEFAULTS);
-  assertEquals(readSettings("42", prayers), DEFAULTS);
-  assertEquals(readSettings("null", prayers), DEFAULTS);
+Deno.test("unreadable settings are ignored", () => {
+  for (const raw of ["{not json", "42", "null", "[]"]) {
+    assertEquals(readSettings(raw, prayers), {});
+  }
 });
 
-Deno.test("each value that is no longer valid falls back on its own", () => {
-  const stale = JSON.stringify({
-    spoken: "fr",
-    follow: "es",
-    voice: 7,
-    rate: 9,
-    prayer: "retired-prayer",
-    repeat: 5,
-  });
+Deno.test("each value that is no longer valid is dropped on its own", () => {
+  const stale = { spoken: "fr", follow: "es", voice: 7, rate: 9, prayer: "retired", repeat: 5 };
 
-  assertEquals(readSettings(stale, prayers), {
-    ...DEFAULTS,
-    follow: "es",
-  });
+  assertEquals(validSettings(stale, prayers), { follow: "es" });
+  assertEquals(settingsFrom(prayers, validSettings(stale, prayers)), { ...DEFAULTS, follow: "es" });
 });
 
 Deno.test("no saved voice means the platform's default", () => {
   const { voice: _, ...rest } = saved;
-  assertEquals(readSettings(JSON.stringify(rest), prayers).voice, undefined);
+  assertEquals(settingsFrom(prayers, validSettings(rest, prayers)).voice, undefined);
 });
 
 Deno.test("a speed is snapped to the slider's steps", () => {
-  const raw = JSON.stringify({ ...saved, rate: 1.2000000000000002 });
-  assertEquals(readSettings(raw, prayers).rate, 1.2);
+  assertEquals(validSettings({ rate: 1.2000000000000002 }, prayers).rate, 1.2);
+});
+
+Deno.test("a later source beats an earlier one, field by field", () => {
+  const link = validSettings({ prayer: "hail-mary", spoken: "es", voice: "" }, prayers);
+
+  assertEquals(settingsFrom(prayers, saved, link), {
+    ...saved,
+    prayer: "hail-mary",
+    spoken: "es",
+  });
+});
+
+Deno.test("a default Prayer that no longer exists gives way to one that does", () => {
+  assertEquals(settingsFrom(["pater-noster"]).prayer, "pater-noster");
+});
+
+// Renaming a Prayer's id would otherwise quietly reset every saved Prayer and the default with it.
+Deno.test("the default Prayer is one that exists", () => {
+  assert(PRAYERS.some((p) => p.id === DEFAULTS.prayer));
 });

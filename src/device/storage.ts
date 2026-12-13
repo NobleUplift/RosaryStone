@@ -7,11 +7,12 @@ import { readSettings, type Settings, writeSettings } from "../core/settings.ts"
 
 const KEY = "rosary-stone:settings";
 
-export function loadSettings(prayers: readonly string[]): Settings {
+/** The saved settings that are still valid, to be layered with `settingsFrom`. */
+export function loadSettings(prayers: readonly string[]): Partial<Settings> {
   try {
     return readSettings(localStorage.getItem(KEY), prayers);
   } catch {
-    return readSettings(null, prayers);
+    return {};
   }
 }
 

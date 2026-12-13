@@ -1,5 +1,5 @@
 import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
-import type { Settings } from "./core/settings.ts";
+import { type Settings, settingsFrom } from "./core/settings.ts";
 import { highlightFor, type Lang, parsePrayer, type Phrase } from "./core/text.ts";
 import {
   failureNotice,
@@ -65,7 +65,8 @@ function start(
   notice: HTMLElement,
   columns: HTMLElement,
 ): void {
-  const saved = loadSettings(texts.map((t) => t.id));
+  const ids = texts.map((t) => t.id);
+  const saved = settingsFrom(ids, loadSettings(ids));
 
   let text = texts.find((t) => t.id === saved.prayer) ?? texts[0];
   let spoken: Lang = saved.spoken;
@@ -90,10 +91,13 @@ function start(
     warnedNoVoice = false;
   };
 
-  const save = () => {
+  /** Every setting as it stands, in the form it is saved and shared in. */
+  const current = (): Settings => {
     const settings: Settings = { spoken, follow, rate, prayer: text.id, repeat };
-    saveSettings(chosenVoice === undefined ? settings : { ...settings, voice: chosenVoice });
+    return chosenVoice === undefined ? settings : { ...settings, voice: chosenVoice };
   };
+
+  const save = () => saveSettings(current());
 
   const playback = renderPlaybackControls(playbackRoot, rate, repeat, {
     onPlay: () => play(text.phrases[spoken].map((_, i) => i), repeat),
