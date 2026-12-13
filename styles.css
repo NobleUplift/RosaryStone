@@ -118,6 +118,26 @@ h1 {
   cursor: pointer;
 }
 
+/* Four equal segments filling the field, the chosen one filled like a pressed Prayer pill. */
+.repeat {
+  flex: 1;
+  font: 600 16px Inter, sans-serif;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.repeat[aria-pressed="true"] {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: var(--bg);
+  cursor: default;
+}
+
 .swap:disabled {
   opacity: 0.35;
   cursor: default;
@@ -184,10 +204,20 @@ input:focus-visible,
 .btn:focus-visible,
 .pill:focus-visible,
 .swap:focus-visible,
+.repeat:focus-visible,
 .phrase:focus-visible,
 .word:focus-visible {
   outline: 3px solid var(--lit);
   outline-offset: 2px;
+}
+
+/* Holds the Prayer's name even when idle, so the columns never shift when playback starts. */
+.position {
+  font: 600 17px/1.4 "Noto Serif", serif;
+  color: var(--rose);
+  margin: 18px 0 0;
+  min-height: 1.4em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Two columns at every width. Turning the phone to landscape is the answer to cramped text, so
@@ -196,7 +226,7 @@ input:focus-visible,
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 12px;
-  margin-top: 18px;
+  margin-top: 8px;
 }
 
 /* Each column takes its rows from the outer grid rather than counting its own, which is what keeps
