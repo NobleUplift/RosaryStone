@@ -6,7 +6,7 @@
  * and reports it exactly the same way, so nothing outside this module can tell the two apart.
  */
 
-import { estimatedCharIndex, type Lang, type Phrase, wordsAt } from "../core/text.ts";
+import { estimatedCharIndex, type Lang, type Phrase, voiceSpeaks, wordsAt } from "../core/text.ts";
 
 export interface Voice {
   readonly name: string;
@@ -52,7 +52,7 @@ let cancelledAt = -Infinity;
 let settle: ((outcome: Outcome) => void) | undefined;
 
 function speaks(voice: SpeechSynthesisVoice, lang: Lang): boolean {
-  return voice.lang.toLowerCase().replace("_", "-").split("-")[0] === lang;
+  return voiceSpeaks(voice.lang, lang);
 }
 
 function delay(ms: number): Promise<void> {

@@ -1,4 +1,4 @@
-import { type Lang, LANG_NAMES, LANGS, SPOKEN_LANGS } from "../core/text.ts";
+import { type Lang, LANG_NAMES, LANGS } from "../core/text.ts";
 
 export interface LanguageChoice {
   readonly spoken: Lang;
@@ -89,16 +89,16 @@ export function renderPrayerPills(
 }
 
 /**
- * The spoken and follow language pickers, with a button that swaps them. Latin is offered only as a
- * follow language, so the swap is unavailable while Latin is followed. The same language in both
- * is permitted rather than policed.
+ * The spoken and follow language pickers, with a button that swaps them. Every language is offered
+ * in both, and whether the device can speak the spoken one is left to the voice picker. The same
+ * language in both is permitted rather than policed.
  */
 export function renderLanguagePickers(
   root: HTMLElement,
   choice: LanguageChoice,
   onChange: (choice: LanguageChoice) => void,
 ): void {
-  const spoken = picker("spoken-lang", "Spoken", SPOKEN_LANGS, choice.spoken);
+  const spoken = picker("spoken-lang", "Spoken", LANGS, choice.spoken);
   const follow = picker("follow-lang", "Follow", LANGS, choice.follow);
 
   const swap = document.createElement("button");
@@ -114,11 +114,7 @@ export function renderLanguagePickers(
     follow: asLang(follow.select.value, choice.follow),
   });
 
-  const announce = () => {
-    const now = current();
-    swap.disabled = !SPOKEN_LANGS.includes(now.follow);
-    onChange(now);
-  };
+  const announce = () => onChange(current());
 
   swap.addEventListener("click", () => {
     const { spoken: was, follow: will } = current();
@@ -130,6 +126,5 @@ export function renderLanguagePickers(
   spoken.select.addEventListener("change", announce);
   follow.select.addEventListener("change", announce);
 
-  swap.disabled = !SPOKEN_LANGS.includes(choice.follow);
   root.replaceChildren(spoken.field, follow.field);
 }
