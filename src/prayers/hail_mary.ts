@@ -1,4 +1,5 @@
 import type { PrayerSource } from "../core/text.ts";
+import { HAIL_MARY_SOURCES } from "./sources.ts";
 
 /**
  * Concept ids restart at 1 in each Stanza. Annotation is morpheme by morpheme: a prefix or particle
@@ -16,6 +17,7 @@ export const hailMary: PrayerSource = {
     la: "Ave Maria",
   },
   status: "aligned",
+  sources: HAIL_MARY_SOURCES,
   stanzas: [
     {
       // 1 greeting, 2 Mary, 3 full, 4 grace, 5 of, 6 Lord, 7 with, 8 thee, 9 is

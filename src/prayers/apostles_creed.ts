@@ -1,4 +1,5 @@
 import type { PrayerSource } from "../core/text.ts";
+import { APOSTLES_CREED_SOURCES } from "./sources.ts";
 
 /** Not yet annotated: plain Phrases, one Stanza per Person of the Trinity. */
 export const apostlesCreed: PrayerSource = {
@@ -10,6 +11,7 @@ export const apostlesCreed: PrayerSource = {
     la: "Symbolum Apostolorum",
   },
   status: "text-only",
+  sources: APOSTLES_CREED_SOURCES,
   stanzas: [
     {
       en: [
@@ -39,7 +41,7 @@ export const apostlesCreed: PrayerSource = {
         "He descended into hell;",
         "the third day he rose again from the dead;",
         "he ascended into heaven,",
-        "and sitteth at the right hand of God the Father almighty;",
+        "and sits at the right hand of God the Father almighty;",
         "from thence he shall come to judge the living and the dead.",
       ],
       es: [
@@ -108,7 +110,7 @@ export const apostlesCreed: PrayerSource = {
         "アーメン。",
       ],
       la: [
-        "Credo in Spiritum Sanctum,",
+        "Et in Spiritum Sanctum,",
         "sanctam Ecclesiam catholicam,",
         "sanctorum communionem,",
         "remissionem peccatorum,",

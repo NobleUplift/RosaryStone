@@ -4,6 +4,7 @@
  */
 
 import {
+  type Citation,
   type Highlight,
   type Lang,
   LANG_NAMES,
@@ -116,6 +117,24 @@ function renderColumn(
   return element;
 }
 
+/** The source of one column's text, set beneath it. */
+function renderCitation(column: Column, citation: Citation, row: number): HTMLElement {
+  const element = document.createElement("p");
+  element.className = `source source-${column}`;
+  element.style.gridRow = String(row);
+
+  const link = document.createElement("a");
+  link.href = citation.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = citation.title;
+
+  element.append("Source: ", link, `, ${citation.publisher}.`);
+  if (citation.note !== undefined) element.append(` ${citation.note}`);
+
+  return element;
+}
+
 /**
  * Draws the Prayer in two columns. Each Stanza begins on the same row in both, which is what the
  * subgrid is for: the columns share the outer grid's rows rather than each counting its own.
@@ -138,10 +157,13 @@ export function renderColumns(
   // One row per Phrase, plus the row the language names sit on.
   const totalRows = rowsPerStanza.reduce((sum, rows) => sum + rows, 0) + 1;
 
-  root.style.gridTemplateRows = `repeat(${totalRows}, auto)`;
+  // The citations take one more row beneath the columns.
+  root.style.gridTemplateRows = `repeat(${totalRows + 1}, auto)`;
   root.replaceChildren(
     renderColumn(text, "spoken", spoken, rowsPerStanza, totalRows),
     renderColumn(text, "follow", follow, rowsPerStanza, totalRows),
+    renderCitation("spoken", text.sources[spoken], totalRows + 1),
+    renderCitation("follow", text.sources[follow], totalRows + 1),
   );
 }
 

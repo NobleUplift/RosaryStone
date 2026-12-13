@@ -48,12 +48,15 @@ Deno.test("every Prayer has a distinct id", () => {
   assertEquals(new Set(ids).size, ids.length);
 });
 
+const CITED = { title: "Fixture", publisher: "Fixture", url: "https://example.com/" };
+
 /** A one-Stanza aligned Prayer whose languages can be overridden one at a time. */
 function fixture(overrides: Partial<Record<Lang, readonly string[]>>): PrayerSource {
   return {
     id: "fixture",
     name: { en: "Fixture", es: "Fixture", ja: "Fixture", la: "Fixture" },
     status: "aligned",
+    sources: { en: CITED, es: CITED, ja: CITED, la: CITED },
     stanzas: [{
       en: ["{Amen|1}."],
       es: ["{Amén|1}."],
@@ -63,6 +66,13 @@ function fixture(overrides: Partial<Record<Lang, readonly string[]>>): PrayerSou
     }],
   };
 }
+
+Deno.test("a language without a cited source fails validation", () => {
+  const prayer = fixture({});
+  const uncited = { ...prayer, sources: { ...prayer.sources, ja: { ...CITED, url: "" } } };
+
+  assert(validatePrayer(uncited).errors.length > 0);
+});
 
 Deno.test("a language missing a Stanza fails validation", () => {
   assert(validatePrayer(fixture({ ja: [] })).errors.length > 0);

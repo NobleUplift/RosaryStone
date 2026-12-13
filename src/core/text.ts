@@ -21,6 +21,15 @@ export const LANG_NAMES: Readonly<Record<Lang, string>> = {
 /** Whether a Prayer's words are annotated with Concepts, and so whether it can be played. */
 export type PrayerStatus = "aligned" | "text-only";
 
+/** Where one language's text of a Prayer was taken from, so it can be checked. */
+export interface Citation {
+  readonly title: string;
+  readonly publisher: string;
+  readonly url: string;
+  /** Where in the source the Prayer sits, or how the text departs from it. */
+  readonly note?: string;
+}
+
 /**
  * A Prayer as it is written: one entry per Stanza, each holding every language's Phrases as
  * markup. Stanza-major because Concept ids are scoped to a Stanza, so annotating one means
@@ -34,6 +43,7 @@ export interface PrayerSource {
    * Prayer cannot silently make it look ready.
    */
   readonly status: PrayerStatus;
+  readonly sources: Readonly<Record<Lang, Citation>>;
   readonly stanzas: readonly Readonly<Record<Lang, readonly string[]>>[];
 }
 
@@ -58,6 +68,7 @@ export interface PrayerText {
   readonly id: string;
   readonly name: Readonly<Record<Lang, string>>;
   readonly status: PrayerStatus;
+  readonly sources: Readonly<Record<Lang, Citation>>;
   readonly stanzaCount: number;
   readonly phrases: Readonly<Record<Lang, readonly Phrase[]>>;
 }
@@ -127,6 +138,7 @@ export function parsePrayer(source: PrayerSource): PrayerText {
     id: source.id,
     name: source.name,
     status: source.status,
+    sources: source.sources,
     stanzaCount: source.stanzas.length,
     phrases,
   };
@@ -147,6 +159,13 @@ export function validatePrayer(source: PrayerSource): PrayerReport {
   const warnings: string[] = [];
 
   if (source.stanzas.length === 0) errors.push(`${source.id} has no Stanzas`);
+
+  for (const lang of LANGS) {
+    const cited = source.sources?.[lang];
+    if (cited === undefined || cited.title.trim() === "" || !cited.url.startsWith("https://")) {
+      errors.push(`${source.id} has no ${lang} source with a title and an https link`);
+    }
+  }
 
   source.stanzas.forEach((stanza, s) => {
     const where = `${source.id} Stanza ${s + 1}`;
