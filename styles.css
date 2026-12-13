@@ -86,11 +86,41 @@ h1 {
   align-items: end;
 }
 
+/* The language pickers sit directly above the columns they choose, so they share the columns'
+   grid exactly. */
+.langs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .field {
   display: grid;
   gap: 4px;
   font-size: 13px;
   color: var(--mute);
+}
+
+.field-row {
+  display: flex;
+  gap: 6px;
+}
+
+/* Square, and as tall as the select beside it. */
+.swap {
+  flex: none;
+  font: 600 18px/1 Inter, sans-serif;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--rose);
+  cursor: pointer;
+}
+
+.swap:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 select {
@@ -153,6 +183,7 @@ select:focus-visible,
 input:focus-visible,
 .btn:focus-visible,
 .pill:focus-visible,
+.swap:focus-visible,
 .phrase:focus-visible,
 .word:focus-visible {
   outline: 3px solid var(--lit);
@@ -246,6 +277,7 @@ input:focus-visible,
 }
 
 @media (max-width: 600px) {
+  .langs,
   .cols {
     column-gap: 8px;
   }
