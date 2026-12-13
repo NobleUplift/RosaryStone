@@ -211,6 +211,18 @@ input:focus-visible,
   outline-offset: 2px;
 }
 
+/* Something the device got in the way of: a voice that changed, or one that cannot be had. */
+.notice {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--rose);
+  border-radius: 8px;
+  background: var(--card);
+  max-width: 70ch;
+}
+
 /* Holds the Prayer's name even when idle, so the columns never shift when playback starts. */
 .position {
   font: 600 17px/1.4 "Noto Serif", serif;
