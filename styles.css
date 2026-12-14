@@ -79,6 +79,28 @@ h1 {
   vertical-align: 2px;
 }
 
+/* A Devotion replaces the practice interface rather than configuring it, so its control sits on a
+   row of its own and is a square-cornered button, never mistaken for one more Prayer pill. */
+.devotions {
+  display: flex;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.devotion {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-style: dashed;
+}
+
+.devotion-soon {
+  font: 600 12px/1 Inter, sans-serif;
+  color: var(--rose);
+}
+
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
