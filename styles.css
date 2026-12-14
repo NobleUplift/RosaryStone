@@ -83,8 +83,8 @@ h1 {
    row of its own and is a square-cornered button, never mistaken for one more Prayer pill. */
 .devotions {
   display: flex;
-  margin-bottom: 18px;
-  padding-bottom: 18px;
+  margin-bottom: 28px;
+  padding-bottom: 28px;
   border-bottom: 1px solid var(--line);
 }
 
