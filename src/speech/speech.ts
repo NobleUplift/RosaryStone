@@ -3,9 +3,11 @@
  * sequencing against a browser API whose quirks differ by platform, so it decides nothing about
  * which words light up. It reports positions as word indices of the Phrase, located through the
  * text core. On a device that never reports where the voice is, it estimates the position instead,
- * and reports it exactly the same way, so nothing outside this module can tell the two apart.
+ * and reports it exactly the same way, so nothing that highlights can tell the two apart. Only the
+ * diagnostics trace says which it was.
  */
 
+import type { ReportedVoice, Trace } from "../core/report.ts";
 import { estimatedCharIndex, type Lang, type Phrase, voiceSpeaks, wordsAt } from "../core/text.ts";
 
 export interface Voice {
@@ -53,6 +55,16 @@ const held: SpeechSynthesisUtterance[] = [];
 let run = 0;
 let cancelledAt = -Infinity;
 let settle: ((outcome: Outcome) => void) | undefined;
+let tracer: ((trace: Trace) => void) | undefined;
+
+function trace(event: Trace): void {
+  tracer?.(event);
+}
+
+/** Receives every speech event, for diagnostics. One listener; a later call replaces it. */
+export function onTrace(listener: (trace: Trace) => void): void {
+  tracer = listener;
+}
 
 function speaks(voice: SpeechSynthesisVoice, lang: Lang): boolean {
   return voiceSpeaks(voice.lang, lang);
@@ -83,6 +95,18 @@ export function voicesFor(lang: Lang): readonly Voice[] {
   }));
 }
 
+/** Every voice the device reports, in any language, as it reports it. */
+export function allVoices(): readonly ReportedVoice[] {
+  if (synth === undefined) return [];
+
+  return synth.getVoices().map((voice) => ({
+    name: voice.name,
+    lang: voice.lang,
+    local: voice.localService,
+    isDefault: voice.default,
+  }));
+}
+
 /** Voices arrive late on most platforms, and some never announce them at all. */
 export function onVoicesChanged(listener: () => void): void {
   synth?.addEventListener("voiceschanged", listener);
@@ -95,6 +119,7 @@ export function stop(): void {
   if (synth !== undefined && (synth.speaking || synth.pending)) {
     synth.cancel();
     cancelledAt = performance.now();
+    trace({ kind: "cancel" });
   }
 
   settle?.("stopped");
@@ -179,26 +204,50 @@ export async function speak(
     utterance.onstart = () => {
       if (mine !== run) return;
       const startedAt = performance.now();
+      trace({ kind: "start" });
       fallback = setTimeout(() => {
-        if (mine === run && !reported) estimate(startedAt);
+        if (mine !== run || reported) return;
+        trace({ kind: "estimating", afterMs: NO_WORDS_MS });
+        estimate(startedAt);
       }, NO_WORDS_MS);
     };
     utterance.onboundary = (event) => {
-      if (mine !== run || event.name === "sentence") return;
+      if (mine !== run) return;
+      trace({
+        kind: "boundary",
+        name: event.name ?? "",
+        charIndex: event.charIndex,
+        charLength: event.charLength,
+        elapsed: event.elapsedTime || 0,
+      });
+      if (event.name === "sentence") return;
       // A device that reports late still knows better than the estimate.
       reported = true;
       quiet();
       onWord(wordsAt(phrase, event.charIndex, event.charLength || 0));
     };
     utterance.onend = () => {
-      if (mine === run) finish("ended");
-      else quiet();
+      if (mine === run) {
+        trace({ kind: "end" });
+        finish("ended");
+      } else {
+        quiet();
+      }
     };
     utterance.onerror = (event) => {
+      // An error on a superseded utterance is usually the cancel itself, but it is still logged.
+      trace({ kind: "error", error: event.error ?? "" });
       if (mine === run) finish({ failed: event.error ?? "" });
       else quiet();
     };
 
+    trace({
+      kind: "queued",
+      text: phrase.text,
+      lang: utterance.lang,
+      voice: voice?.name,
+      rate: options.rate,
+    });
     synth.speak(utterance);
   });
 }

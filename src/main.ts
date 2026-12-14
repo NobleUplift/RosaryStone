@@ -13,6 +13,8 @@ import { loadSettings, saveSettings } from "./device/storage.ts";
 import { keepAwake } from "./device/wake_lock.ts";
 import { PRAYERS } from "./prayers/all.ts";
 import {
+  allVoices,
+  onTrace,
   onVoicesChanged,
   type Outcome,
   speak,
@@ -21,6 +23,7 @@ import {
   voicesFor,
   voicesListed,
 } from "./speech/speech.ts";
+import { type Diagnostics, renderDiagnostics } from "./view/diagnostics.ts";
 import { renderLanguagePickers, renderPrayerPills } from "./view/controls.ts";
 import {
   applyHighlight,
@@ -64,7 +67,8 @@ function start(
   position: HTMLElement,
   notice: HTMLElement,
   columns: HTMLElement,
-): void {
+  diagnostics: Diagnostics,
+): () => Settings {
   const ids = texts.map((t) => t.id);
   const saved = settingsFrom(ids, loadSettings(ids));
 
@@ -86,6 +90,7 @@ function start(
   let warnedNoVoice = false;
 
   const notify = (message: string | undefined) => {
+    if (message !== undefined) diagnostics.record({ kind: "note", message });
     notice.textContent = message ?? "";
     notice.hidden = message === undefined;
     warnedNoVoice = false;
@@ -103,6 +108,7 @@ function start(
     onPlay: () => play(text.phrases[spoken].map((_, i) => i), repeat),
     onStop: () => halt(),
     onVoice: (name) => {
+      diagnostics.record({ kind: "note", message: `voice chosen: ${name}` });
       voice = name;
       chosenVoice = name;
       broken.delete(name);
@@ -180,6 +186,7 @@ function start(
         return outcome;
       }
 
+      diagnostics.record({ kind: "note", message: `standing in: ${next} for ${failed}` });
       voice = playback.showVoices(voicesFor(spoken), next);
       notify(standInNotice(failed, next, outcome.failed, platform, spoken));
     }
@@ -317,6 +324,8 @@ function start(
   playback.setPlayable(text.status === "aligned");
   showPosition();
   renderColumns(columns, text, spoken, follow);
+
+  return current;
 }
 
 const pills = document.querySelector("#prayers");
@@ -325,11 +334,28 @@ const playback = document.querySelector("#playback");
 const position = document.querySelector("#position");
 const notice = document.querySelector("#notice");
 const columns = document.querySelector("#columns");
+const footer = document.querySelector("#diagnostics-root");
 
 if (
   pills instanceof HTMLElement && controls instanceof HTMLElement &&
   playback instanceof HTMLElement && position instanceof HTMLElement &&
-  notice instanceof HTMLElement && columns instanceof HTMLElement
+  notice instanceof HTMLElement && columns instanceof HTMLElement &&
+  footer instanceof HTMLElement
 ) {
-  start(pills, controls, playback, position, notice, columns);
+  let settings: () => object = () => ({});
+
+  // Set up before the app so that nothing it does at startup goes unlogged.
+  const diagnostics = renderDiagnostics(footer, {
+    voices: allVoices,
+    settings: () => settings(),
+    speechSupported: speechSupported(),
+  });
+  onTrace(diagnostics.record);
+  diagnostics.record({ kind: "note", message: `voices listed at load: ${allVoices().length}` });
+  onVoicesChanged(() => {
+    diagnostics.record({ kind: "note", message: `voices changed: ${allVoices().length}` });
+    diagnostics.refreshVoices();
+  });
+
+  settings = start(pills, controls, playback, position, notice, columns, diagnostics);
 }
