@@ -2,7 +2,7 @@ import type { PrayerSource } from "../core/text.ts";
 import { OUR_FATHER_SOURCES } from "./sources.ts";
 
 export const ourFather: PrayerSource = {
-  id: "our-father",
+  id: "pater-noster",
   name: {
     en: "Our Father",
     es: "Padre Nuestro",

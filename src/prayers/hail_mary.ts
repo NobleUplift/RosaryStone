@@ -9,7 +9,7 @@ import { HAIL_MARY_SOURCES } from "./sources.ts";
  * whole expression carries one shared id.
  */
 export const hailMary: PrayerSource = {
-  id: "hail-mary",
+  id: "ave-maria",
   name: {
     en: "Hail Mary",
     es: "Ave María",

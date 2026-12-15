@@ -42,6 +42,7 @@ export interface Citation {
  * reading all four languages of it at once.
  */
 export interface PrayerSource {
+  /** The Prayer's Slug: its Latin name, lowercased and hyphenated. Shared links carry it. */
   readonly id: string;
   readonly name: Readonly<Record<Lang, string>>;
   /**

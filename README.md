@@ -84,6 +84,15 @@ A word may carry several Concepts or none. When a word is spoken, every word in 
 language's same Stanza sharing one of its Concepts is highlighted. Two words sharing a Concept are
 **aligned**. Japanese words are located by character range rather than by spaces.
 
+Each Prayer's id is its **Slug**, its Latin name lowercased and hyphenated (`ave-maria`), as
+recorded in [ADR-0003](./docs/adr/0003-latin-slugs-as-prayer-ids.md). A link can carry the Prayer,
+the languages, the speed and the repeat count in its fragment, and the page keeps the fragment in
+step with the controls:
+
+```
+#prayer=ave-maria&spoken=ja&follow=en&speed=1&repeat=10
+```
+
 Why this is annotated by hand rather than computed is recorded in
 [ADR-0002](./docs/adr/0002-word-level-concept-ids-for-alignment.md).
 

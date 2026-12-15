@@ -2,7 +2,7 @@ import type { PrayerSource } from "../core/text.ts";
 import { SIGN_OF_THE_CROSS_SOURCES } from "./sources.ts";
 
 export const signOfTheCross: PrayerSource = {
-  id: "sign-of-the-cross",
+  id: "signum-crucis",
   name: {
     en: "Sign of the Cross",
     es: "Señal de la Cruz",

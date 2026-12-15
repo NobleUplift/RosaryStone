@@ -2,7 +2,7 @@ import type { PrayerSource } from "../core/text.ts";
 import { GLORY_BE_SOURCES } from "./sources.ts";
 
 export const gloryBe: PrayerSource = {
-  id: "glory-be",
+  id: "gloria-patri",
   name: {
     en: "Glory Be",
     es: "Gloria",

@@ -23,7 +23,7 @@ export const DEFAULTS: Settings = {
   spoken: "en",
   follow: "la",
   rate: 1,
-  prayer: "hail-mary",
+  prayer: "ave-maria",
   repeat: 1,
 };
 
@@ -87,6 +87,20 @@ export function writeSettings(settings: Settings): string {
   return JSON.stringify(settings);
 }
 
+/**
+ * The ids Prayers had before they were named by their Slug, so that a Prayer saved under one is
+ * still chosen on the next visit.
+ */
+export const RENAMED_PRAYERS: Readonly<Record<string, string>> = {
+  "sign-of-the-cross": "signum-crucis",
+  "apostles-creed": "symbolum-apostolorum",
+  "hail-mary": "ave-maria",
+  "our-father": "pater-noster",
+  "glory-be": "gloria-patri",
+  "fatima-prayer": "oratio-fatimae",
+  "hail-holy-queen": "salve-regina",
+};
+
 /** The valid fields of what `writeSettings` stored, or none on a first visit. */
 export function readSettings(raw: string | null, prayers: readonly string[]): Partial<Settings> {
   let parsed: unknown;
@@ -97,5 +111,12 @@ export function readSettings(raw: string | null, prayers: readonly string[]): Pa
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return {};
-  return validSettings(parsed as Record<string, unknown>, prayers);
+
+  const fields = parsed as Record<string, unknown>;
+  const { prayer } = fields;
+  const renamed = typeof prayer === "string" && Object.hasOwn(RENAMED_PRAYERS, prayer)
+    ? { ...fields, prayer: RENAMED_PRAYERS[prayer] }
+    : fields;
+
+  return validSettings(renamed, prayers);
 }
