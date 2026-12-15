@@ -1,3 +1,4 @@
+import { readLink, writeLink } from "./core/link.ts";
 import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
 import { type Settings, settingsFrom } from "./core/settings.ts";
 import { highlightFor, type Lang, parsePrayer, type Phrase } from "./core/text.ts";
@@ -39,7 +40,7 @@ import { renderPlaybackControls } from "./view/playback.ts";
 const texts = PRAYERS.map(parsePrayer);
 
 /** What a voice says the moment it is chosen: the closing Amen of the Sign of the Cross. */
-const probe = texts.find((t) => t.id === "sign-of-the-cross");
+const probe = texts.find((t) => t.id === "signum-crucis");
 
 /**
  * How long to wait for a platform that never announces its voices before concluding it has none,
@@ -70,7 +71,8 @@ function start(
   diagnostics: Diagnostics,
 ): () => Settings {
   const ids = texts.map((t) => t.id);
-  const saved = settingsFrom(ids, loadSettings(ids));
+  // A shared link beats what this browser saved, field by field.
+  const saved = settingsFrom(ids, loadSettings(ids), readLink(location.hash, ids));
 
   let text = texts.find((t) => t.id === saved.prayer) ?? texts[0];
   let spoken: Lang = saved.spoken;
@@ -104,6 +106,23 @@ function start(
 
   const save = () => saveSettings(current());
 
+  /**
+   * Writes the settings into the fragment without a reload: as a new Back entry for a choice the
+   * user made, or in place of the current entry for a URL read in that needs normalizing.
+   */
+  const share = (how: "push" | "replace") => {
+    const hash = writeLink(current());
+    if (how === "push" && hash === location.hash) return;
+    if (how === "push") history.pushState(null, "", hash);
+    else history.replaceState(null, "", hash);
+  };
+
+  /** Keeps a choice the user made, both here and in the URL. */
+  const commit = () => {
+    save();
+    share("push");
+  };
+
   const playback = renderPlaybackControls(playbackRoot, rate, repeat, {
     onPlay: () => play(text.phrases[spoken].map((_, i) => i), repeat),
     onStop: () => halt(),
@@ -120,9 +139,13 @@ function start(
       rate = value;
       save();
     },
+    onRateChosen: (value) => {
+      rate = value;
+      commit();
+    },
     onRepeat: (value) => {
       repeat = value;
-      save();
+      commit();
     },
   });
 
@@ -253,37 +276,67 @@ function start(
     showPosition();
   }
 
-  renderPrayerPills(
-    pills,
-    texts.map((t) => ({
-      id: t.id,
-      label: t.name.en,
-      badge: t.status === "text-only" ? "text only" : undefined,
-    })),
-    text.id,
-    (id) => {
-      halt();
-      text = texts.find((t) => t.id === id) ?? text;
-      save();
-      playback.setPlayable(text.status === "aligned");
-      showPosition();
-      renderColumns(columns, text, spoken, follow);
-    },
-  );
+  const prayerPills = texts.map((t) => ({
+    id: t.id,
+    label: t.name.en,
+    badge: t.status === "text-only" ? "text only" : undefined,
+  }));
 
-  renderLanguagePickers(controls, { spoken, follow }, (choice) => {
-    halt();
-    if (choice.spoken !== spoken) {
+  /** Everything that shows the Prayer and languages, redrawn for the ones now chosen. */
+  function showPrayer(): void {
+    playback.setPlayable(text.status === "aligned");
+    showPosition();
+    renderColumns(columns, text, spoken, follow);
+  }
+
+  /** A choice of spoken language forgets the voice chosen for the one before. */
+  function setLanguages(next: Lang, nextFollow: Lang): void {
+    if (next !== spoken) {
       voice = undefined;
       chosenVoice = undefined;
       notify(undefined);
     }
-    spoken = choice.spoken;
-    follow = choice.follow;
+    spoken = next;
+    follow = nextFollow;
+  }
+
+  function showControls(): void {
+    renderPrayerPills(pills, prayerPills, text.id, (id) => {
+      halt();
+      text = texts.find((t) => t.id === id) ?? text;
+      commit();
+      showPrayer();
+    });
+
+    renderLanguagePickers(controls, { spoken, follow }, (choice) => {
+      halt();
+      setLanguages(choice.spoken, choice.follow);
+      commit();
+      showVoices();
+      showPrayer();
+    });
+  }
+
+  // Back and Forward, or a fragment edited by hand, restore the controls from the URL.
+  globalThis.addEventListener("popstate", () => {
+    const restored = settingsFrom(ids, current(), readLink(location.hash, ids));
+
+    halt();
+    text = texts.find((t) => t.id === restored.prayer) ?? text;
+    setLanguages(restored.spoken, restored.follow);
+    rate = restored.rate;
+    repeat = restored.repeat;
+    playback.setRate(rate);
+    playback.setRepeat(repeat);
+
     save();
+    share("replace");
+    showControls();
     showVoices();
-    renderColumns(columns, text, spoken, follow);
+    showPrayer();
   });
+
+  showControls();
 
   columns.addEventListener("click", (event) => {
     const phrase = spokenPhraseFrom(event.target);
@@ -321,9 +374,8 @@ function start(
     voicesSettled = true;
     showVoices();
   }, VOICES_SETTLE_MS);
-  playback.setPlayable(text.status === "aligned");
-  showPosition();
-  renderColumns(columns, text, spoken, follow);
+  showPrayer();
+  share("replace");
 
   return current;
 }

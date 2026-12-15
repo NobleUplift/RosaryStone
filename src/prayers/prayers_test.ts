@@ -48,6 +48,14 @@ Deno.test("every Prayer has a distinct id", () => {
   assertEquals(new Set(ids).size, ids.length);
 });
 
+for (const prayer of PRAYERS) {
+  Deno.test(`the ${prayer.name.en}'s id is the Slug of its Latin name`, () => {
+    const slug = prayer.name.la.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    assertEquals(prayer.id, slug);
+  });
+}
+
 const CITED = { title: "Fixture", publisher: "Fixture", url: "https://example.com/" };
 
 /** A one-Stanza aligned Prayer whose languages can be overridden one at a time. */

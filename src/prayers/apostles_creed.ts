@@ -3,7 +3,7 @@ import { APOSTLES_CREED_SOURCES } from "./sources.ts";
 
 /** Not yet annotated: plain Phrases, one Stanza per Person of the Trinity. */
 export const apostlesCreed: PrayerSource = {
-  id: "apostles-creed",
+  id: "symbolum-apostolorum",
   name: {
     en: "Apostles' Creed",
     es: "Credo de los Apóstoles",

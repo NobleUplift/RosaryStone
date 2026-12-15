@@ -2,7 +2,7 @@ import type { PrayerSource } from "../core/text.ts";
 import { FATIMA_PRAYER_SOURCES } from "./sources.ts";
 
 export const fatimaPrayer: PrayerSource = {
-  id: "fatima-prayer",
+  id: "oratio-fatimae",
   name: {
     en: "Fatima Prayer",
     es: "Oración de Fátima",

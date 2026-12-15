@@ -12,6 +12,11 @@ same thing in the other language.
 One complete text that can be prayed on its own, such as the Hail Mary or the Our Father. Has one
 version per language.
 
+**Slug**:
+A Prayer's id: its Latin name, lowercased and hyphenated, such as `ave-maria`. The value a shared
+link carries to name the Prayer.
+_Avoid_: Key, code
+
 **Stanza**:
 A group of phrases inside a Prayer, and the scope within which concept ids are shared. A Hail Mary
 has three.

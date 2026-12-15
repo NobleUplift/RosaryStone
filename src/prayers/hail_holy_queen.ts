@@ -3,7 +3,7 @@ import { HAIL_HOLY_QUEEN_SOURCES } from "./sources.ts";
 
 /** Not yet annotated: plain Phrases, in four Stanzas of greeting, lament, petition and praise. */
 export const hailHolyQueen: PrayerSource = {
-  id: "hail-holy-queen",
+  id: "salve-regina",
   name: {
     en: "Hail Holy Queen",
     es: "Salve",

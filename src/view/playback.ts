@@ -6,7 +6,10 @@ export interface PlaybackHandlers {
   readonly onPlay: () => void;
   readonly onStop: () => void;
   readonly onVoice: (name: string) => void;
+  /** Fires on every step of a drag. */
   readonly onRate: (rate: number) => void;
+  /** Fires once when a drag or key press settles on a speed. */
+  readonly onRateChosen: (rate: number) => void;
   readonly onRepeat: (repeat: Repeat) => void;
 }
 
@@ -18,6 +21,9 @@ export interface PlaybackControls {
    */
   showVoices(voices: readonly Voice[], preferred: string | undefined): string | undefined;
   setPlaying(playing: boolean): void;
+  /** Shows a speed and repeat count chosen elsewhere, without firing their handlers. */
+  setRate(rate: number): void;
+  setRepeat(repeat: Repeat): void;
   /**
    * Whether the current Prayer can be played at all. A text-only Prayer cannot, and says so beside
    * the buttons rather than leaving them disabled without a reason.
@@ -39,8 +45,13 @@ function button(label: string, className: string, onClick: () => void): HTMLButt
   return element;
 }
 
+interface RepeatField {
+  readonly field: HTMLDivElement;
+  readonly select: (repeat: Repeat) => void;
+}
+
 /** One button per count, since there are only four and a dropdown would hide them. */
-function repeatField(selected: Repeat, onChange: (repeat: Repeat) => void): HTMLDivElement {
+function repeatField(selected: Repeat, onChange: (repeat: Repeat) => void): RepeatField {
   const choices = REPEATS.map((repeat) => {
     const choice = document.createElement("button");
     choice.type = "button";
@@ -72,7 +83,13 @@ function repeatField(selected: Repeat, onChange: (repeat: Repeat) => void): HTML
   field.className = "field";
   field.append(name, row);
 
-  return field;
+  const select = (repeat: Repeat) => {
+    for (const [i, choice] of choices.entries()) {
+      choice.setAttribute("aria-pressed", String(REPEATS[i] === repeat));
+    }
+  };
+
+  return { field, select };
 }
 
 /** The voice picker, the speed control, the repeat count, and Play and Stop. */
@@ -109,6 +126,7 @@ export function renderPlaybackControls(
     speedName.textContent = `Speed ${formatRate(value)}`;
     handlers.onRate(value);
   });
+  speed.addEventListener("change", () => handlers.onRateChosen(Number(speed.value)));
 
   const speedField = document.createElement("label");
   speedField.className = "field";
@@ -137,7 +155,9 @@ export function renderPlaybackControls(
   buttons.className = "buttons";
   buttons.append(play, stop, soon);
 
-  root.replaceChildren(voiceField, speedField, repeatField(repeat, handlers.onRepeat), buttons);
+  const repeats = repeatField(repeat, handlers.onRepeat);
+
+  root.replaceChildren(voiceField, speedField, repeats.field, buttons);
 
   return {
     showVoices(voices, preferred) {
@@ -173,6 +193,13 @@ export function renderPlaybackControls(
       playing = value;
       update();
     },
+
+    setRate(value) {
+      speed.value = String(value);
+      speedName.textContent = `Speed ${formatRate(value)}`;
+    },
+
+    setRepeat: repeats.select,
 
     setPlayable(value) {
       playable = value;

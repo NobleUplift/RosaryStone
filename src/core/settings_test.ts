@@ -3,20 +3,21 @@ import { PRAYERS } from "../prayers/all.ts";
 import {
   DEFAULTS,
   readSettings,
+  RENAMED_PRAYERS,
   type Settings,
   settingsFrom,
   validSettings,
   writeSettings,
 } from "./settings.ts";
 
-const prayers = ["hail-mary", "our-father"];
+const prayers = ["ave-maria", "pater-noster"];
 
 const saved: Settings = {
   spoken: "la",
   follow: "ja",
   voice: "Google italiano",
   rate: 0.8,
-  prayer: "our-father",
+  prayer: "pater-noster",
   repeat: 10,
 };
 
@@ -57,11 +58,11 @@ Deno.test("a speed is snapped to the slider's steps", () => {
 });
 
 Deno.test("a later source beats an earlier one, field by field", () => {
-  const link = validSettings({ prayer: "hail-mary", spoken: "es", voice: "" }, prayers);
+  const link = validSettings({ prayer: "ave-maria", spoken: "es", voice: "" }, prayers);
 
   assertEquals(settingsFrom(prayers, saved, link), {
     ...saved,
-    prayer: "hail-mary",
+    prayer: "ave-maria",
     spoken: "es",
   });
 });
@@ -73,4 +74,13 @@ Deno.test("a default Prayer that no longer exists gives way to one that does", (
 // Renaming a Prayer's id would otherwise quietly reset every saved Prayer and the default with it.
 Deno.test("the default Prayer is one that exists", () => {
   assert(PRAYERS.some((p) => p.id === DEFAULTS.prayer));
+});
+
+Deno.test("a Prayer saved under its old id is still chosen", () => {
+  const old = JSON.stringify({ ...saved, prayer: "our-father" });
+  assertEquals(readSettings(old, prayers).prayer, "pater-noster");
+});
+
+Deno.test("every renamed Prayer is renamed to one that exists", () => {
+  for (const id of Object.values(RENAMED_PRAYERS)) assert(PRAYERS.some((p) => p.id === id), id);
 });
