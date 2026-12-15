@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { type LinkSettings, readLink, writeLink } from "./link.ts";
+import { type LinkSettings, opensDiagnostics, readLink, writeLink } from "./link.ts";
 import { DEFAULTS, type Settings, settingsFrom } from "./settings.ts";
 
 const prayers = ["ave-maria", "pater-noster"];
@@ -67,4 +67,38 @@ Deno.test("a link beats saved settings, and the defaults fill the rest", () => {
     prayer: "ave-maria",
     spoken: "ja",
   });
+});
+
+Deno.test("the diagnostics key goes last and bare", () => {
+  assertEquals(
+    writeLink(shared, true),
+    "#prayer=ave-maria&spoken=ja&follow=en&speed=1&repeat=10&diagnostics",
+  );
+  assertEquals(writeLink(shared, false), writeLink(shared));
+});
+
+Deno.test("the diagnostics key opens the panel wherever it is and whatever its value", () => {
+  for (
+    const hash of [
+      "#diagnostics",
+      "diagnostics",
+      "#diagnostics=",
+      "#diagnostics=0",
+      "#prayer=ave-maria&diagnostics&spoken=ja",
+      writeLink(shared, true),
+    ]
+  ) {
+    assertEquals(opensDiagnostics(hash), true, hash);
+  }
+});
+
+Deno.test("without the diagnostics key the panel stays closed", () => {
+  for (const hash of ["", "#", writeLink(shared), "#diagnostic", "#prayer=diagnostics"]) {
+    assertEquals(opensDiagnostics(hash), false, hash);
+  }
+});
+
+Deno.test("the diagnostics key carries no settings", () => {
+  assertEquals(readLink("#diagnostics", prayers), {});
+  assertEquals(readLink(writeLink(shared, true), prayers), shared);
 });
