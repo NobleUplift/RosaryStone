@@ -11,9 +11,6 @@ import {
   voiceKind,
 } from "../core/report.ts";
 
-/** The fragment that opens the panel, so one link collects a report from a borrowed device. */
-export const DIAGNOSTICS_HASH = "#diagnostics";
-
 /** Enough for several full Decades of word events, without growing for as long as ∞ plays. */
 const MAX_ENTRIES = 2000;
 
@@ -21,6 +18,8 @@ export interface DiagnosticsSources {
   readonly voices: () => readonly ReportedVoice[];
   readonly settings: () => object;
   readonly speechSupported: boolean;
+  /** Asks for the panel to open or close. It changes only when `setOpen` is called. */
+  readonly onOpenChange: (open: boolean) => void;
 }
 
 export interface Diagnostics {
@@ -28,6 +27,8 @@ export interface Diagnostics {
   record(trace: Trace): void;
   /** Rereads the voice table, for when the device announces its voices late. */
   refreshVoices(): void;
+  /** Shows or hides the panel. */
+  setOpen(open: boolean): void;
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -61,8 +62,8 @@ function voiceRow(voice: ReportedVoice): HTMLTableRowElement {
 
 /**
  * The developer's view of the device: every voice it reports, a log of speech events, and a button
- * that copies both as one report. Collapsed behind a small footer link, and opened by the
- * diagnostics fragment in the URL.
+ * that copies both as one report. Collapsed behind a small footer link. Whether it is open is the
+ * caller's to decide, so the URL can carry it.
  */
 export function renderDiagnostics(root: HTMLElement, sources: DiagnosticsSources): Diagnostics {
   const entries: LogEntry[] = [];
@@ -71,10 +72,14 @@ export function renderDiagnostics(root: HTMLElement, sources: DiagnosticsSources
   let pending = false;
 
   const link = element("a", "foot-link", "Diagnostics");
-  link.href = DIAGNOSTICS_HASH;
+  link.href = "#diagnostics";
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    sources.onOpenChange(true);
+  });
 
   const panel = element("section", "diag");
-  panel.id = DIAGNOSTICS_HASH.slice(1);
+  panel.id = "diagnostics";
   panel.setAttribute("aria-labelledby", "diag-title");
   panel.hidden = true;
 
@@ -101,10 +106,7 @@ export function renderDiagnostics(root: HTMLElement, sources: DiagnosticsSources
   fallback.hidden = true;
   fallback.setAttribute("aria-label", "Report");
 
-  const close = () => {
-    history.replaceState(null, "", location.pathname + location.search);
-    sync();
-  };
+  const close = () => sources.onOpenChange(false);
 
   const copy = async () => {
     const report = reportText({
@@ -183,19 +185,6 @@ export function renderDiagnostics(root: HTMLElement, sources: DiagnosticsSources
     log.scrollTop = log.scrollHeight;
   };
 
-  function sync(): void {
-    const open = location.hash === DIAGNOSTICS_HASH;
-    panel.hidden = !open;
-    link.hidden = open;
-    if (!open) return;
-
-    showVoices();
-    show();
-  }
-
-  addEventListener("hashchange", sync);
-  sync();
-
   return {
     record(trace) {
       entries.push({ at: performance.now(), trace });
@@ -212,6 +201,15 @@ export function renderDiagnostics(root: HTMLElement, sources: DiagnosticsSources
 
     refreshVoices() {
       if (!panel.hidden) showVoices();
+    },
+
+    setOpen(open) {
+      panel.hidden = !open;
+      link.hidden = open;
+      if (!open) return;
+
+      showVoices();
+      show();
     },
   };
 }

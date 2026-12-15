@@ -93,6 +93,9 @@ step with the controls:
 #prayer=ave-maria&spoken=ja&follow=en&speed=1&repeat=10
 ```
 
+A `diagnostics` key anywhere in the fragment opens the diagnostics panel, and its absence keeps the
+panel closed, so `#diagnostics` alone still works as a link for collecting a report.
+
 Why this is annotated by hand rather than computed is recorded in
 [ADR-0002](./docs/adr/0002-word-level-concept-ids-for-alignment.md).
 

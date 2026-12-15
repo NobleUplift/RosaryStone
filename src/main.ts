@@ -1,4 +1,4 @@
-import { readLink, writeLink } from "./core/link.ts";
+import { opensDiagnostics, readLink, writeLink } from "./core/link.ts";
 import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
 import { type Settings, settingsFrom } from "./core/settings.ts";
 import { highlightFor, type Lang, parsePrayer, type Phrase } from "./core/text.ts";
@@ -61,6 +61,14 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** What the rest of the page needs from the running app. */
+interface App {
+  /** Every setting as it stands. */
+  current(): Settings;
+  /** Opens or closes the diagnostics panel, as a Back entry in the URL. */
+  setDiagnosticsOpen(open: boolean): void;
+}
+
 function start(
   pills: HTMLElement,
   controls: HTMLElement,
@@ -69,10 +77,11 @@ function start(
   notice: HTMLElement,
   columns: HTMLElement,
   diagnostics: Diagnostics,
-): () => Settings {
+): App {
   const ids = texts.map((t) => t.id);
   // A shared link beats what this browser saved, field by field.
   const saved = settingsFrom(ids, loadSettings(ids), readLink(location.hash, ids));
+  let diagnosticsOpen = opensDiagnostics(location.hash);
 
   let text = texts.find((t) => t.id === saved.prayer) ?? texts[0];
   let spoken: Lang = saved.spoken;
@@ -111,7 +120,7 @@ function start(
    * user made, or in place of the current entry for a URL read in that needs normalizing.
    */
   const share = (how: "push" | "replace") => {
-    const hash = writeLink(current());
+    const hash = writeLink(current(), diagnosticsOpen);
     if (how === "push" && hash === location.hash) return;
     if (how === "push") history.pushState(null, "", hash);
     else history.replaceState(null, "", hash);
@@ -320,6 +329,14 @@ function start(
   // Back and Forward, or a fragment edited by hand, restore the controls from the URL.
   globalThis.addEventListener("popstate", () => {
     const restored = settingsFrom(ids, current(), readLink(location.hash, ids));
+    diagnosticsOpen = opensDiagnostics(location.hash);
+    diagnostics.setOpen(diagnosticsOpen);
+
+    // Opening or closing the panel alone leaves playback running.
+    if (writeLink(restored) === writeLink(current())) {
+      share("replace");
+      return;
+    }
 
     halt();
     text = texts.find((t) => t.id === restored.prayer) ?? text;
@@ -375,9 +392,18 @@ function start(
     showVoices();
   }, VOICES_SETTLE_MS);
   showPrayer();
+  diagnostics.setOpen(diagnosticsOpen);
   share("replace");
 
-  return current;
+  return {
+    current,
+    setDiagnosticsOpen(open) {
+      if (open === diagnosticsOpen) return;
+      diagnosticsOpen = open;
+      diagnostics.setOpen(open);
+      share("push");
+    },
+  };
 }
 
 const pills = document.querySelector("#prayers");
@@ -395,12 +421,14 @@ if (
   footer instanceof HTMLElement
 ) {
   let settings: () => object = () => ({});
+  let openDiagnostics: (open: boolean) => void = () => {};
 
   // Set up before the app so that nothing it does at startup goes unlogged.
   const diagnostics = renderDiagnostics(footer, {
     voices: allVoices,
     settings: () => settings(),
     speechSupported: speechSupported(),
+    onOpenChange: (open) => openDiagnostics(open),
   });
   onTrace(diagnostics.record);
   diagnostics.record({ kind: "note", message: `voices listed at load: ${allVoices().length}` });
@@ -409,5 +437,7 @@ if (
     diagnostics.refreshVoices();
   });
 
-  settings = start(pills, controls, playback, position, notice, columns, diagnostics);
+  const app = start(pills, controls, playback, position, notice, columns, diagnostics);
+  settings = app.current;
+  openDiagnostics = app.setDiagnosticsOpen;
 }
