@@ -1,5 +1,4 @@
-# Builds the app and publishes it at the site root, with the prototype still served at /test/ so
-# device reports can keep coming in. The prototype goes away once the app has absorbed it.
+# Builds the app and publishes it at the site root.
 name: Deploy to GitHub Pages
 
 on:

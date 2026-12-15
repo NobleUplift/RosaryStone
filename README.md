@@ -53,19 +53,15 @@ a Latin voice. Without a voice for the spoken language, playback stays disabled.
 
 ## Status
 
-A single-file prototype of the Hail Mary is live at
-**https://nobleuplift.github.io/RosaryStone/test/**
+v1 is live at **https://nobleuplift.github.io/RosaryStone/**, as specified in
+[issue #1](https://github.com/NobleUplift/RosaryStone/issues/1). It covers the five repeated prayers
+of the Rosary in all four languages, practised one at a time with a repeat count of 1, 3, 10 or
+until stopped. The Apostles' Creed and the Hail Holy Queen can be read in both columns but are not
+aligned or spoken yet. The Rosary itself, with its decades and bead counter, comes after.
 
-Open it on a device, pick a spoken and a follow language, press **Play all**, then **Copy report**.
-It reports which voices the device offers and whether the browser tells the page where it is in the
-text while speaking, or the page has to estimate the timing. Reports from iPhone Safari, Android
-Chrome, Windows Edge and Windows Chrome are what the real app's timing fallback is being designed
-against.
-
-v1 is specified in [issue #1](https://github.com/NobleUplift/RosaryStone/issues/1) and not built
-yet. It covers the five repeated prayers of the Rosary in all four languages, practised one at a
-time with a repeat count. The Rosary itself, with its decades and bead counter, comes after. The
-prototype is deleted once v1 absorbs it.
+Device reports are collected after the v1 release, through the diagnostics panel: open the app with
+`#diagnostics`, play a Prayer, then press **Copy report**. It lists the voices the device offers and
+whether the browser reports where it is in the text while speaking or the page estimates the timing.
 
 ## Text format
 
@@ -103,8 +99,8 @@ Why this is annotated by hand rather than computed is recorded in
 
 TypeScript built with `deno bundle`, with no Node and no `node_modules`. The reasoning, including
 why there is no Vite here, is in
-[ADR-0001](./docs/adr/0001-deno-bundle-instead-of-node-and-vite.md). There is nothing to build yet;
-the prototype is a single HTML file with no build step.
+[ADR-0001](./docs/adr/0001-deno-bundle-instead-of-node-and-vite.md). `deno task build` bundles the
+app, `deno task stage` assembles the site in `_site`, and `deno task test` runs the tests.
 
 GitHub Actions deploys to Pages on every push to `master`. The branch is `master`, never `main`.
 

@@ -2,7 +2,7 @@
   "tasks": {
     "build": "deno bundle --platform browser --format iife --minify --output dist/app.js src/main.ts",
     "dev": "deno bundle --platform browser --format iife --output dist/app.js --watch src/main.ts",
-    "stage": "deno task build && mkdir -p _site/test && cp index.html _site/index.html && cp styles.css _site/styles.css && cp dist/app.js _site/app.js && cp test/index.html _site/test/index.html",
+    "stage": "deno task build && mkdir -p _site && cp index.html _site/index.html && cp styles.css _site/styles.css && cp dist/app.js _site/app.js",
     "fmt": "deno fmt",
     "fmt:check": "deno fmt --check",
     "lint": "deno lint",
@@ -19,5 +19,5 @@
     "lineWidth": 100,
     "proseWrap": "preserve"
   },
-  "exclude": ["dist", "_site", "test"]
+  "exclude": ["dist", "_site"]
 }
