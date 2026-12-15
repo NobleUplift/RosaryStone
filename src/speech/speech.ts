@@ -248,6 +248,14 @@ export async function speak(
       voice: voice?.name,
       rate: options.rate,
     });
-    synth.speak(utterance);
+    try {
+      synth.speak(utterance);
+    } catch (error) {
+      // `String` keeps the error's name, so the reason is never empty or mistaken for an error code
+      // and is classed as a device fault.
+      const reason = String(error);
+      trace({ kind: "error", error: reason });
+      finish({ failed: reason });
+    }
   });
 }
