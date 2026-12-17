@@ -50,6 +50,19 @@ The language read aloud, and the one whose words drive the highlighting.
 The language shown alongside, never read aloud. Any language can be either; one can be spoken only
 where the device has a voice for it.
 
+### Use
+
+**Recitation**:
+One complete saying of a Prayer aloud, from its first Phrase to the end of its last. Stopping
+before the last Phrase has been spoken leaves no Recitation. Each lap of a repeated Prayer is a
+Recitation of its own.
+_Avoid_: Repetition, which a single saying is not; prayer, which names the text
+
+**Visit**:
+One opening of the app, from the page loading until it closes or reloads, whether or not anything
+is prayed in it.
+_Avoid_: Session, which belongs to Devotions
+
 ### Devotions
 
 Nothing in this section is implemented yet. The terms are fixed so that nothing else takes the
