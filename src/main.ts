@@ -1,3 +1,4 @@
+import { reports } from "./core/analytics.ts";
 import { opensDiagnostics, readLink, writeLink } from "./core/link.ts";
 import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
 import { type Settings, settingsFrom } from "./core/settings.ts";
@@ -10,6 +11,7 @@ import {
   standIn,
   standInNotice,
 } from "./core/voice.ts";
+import { globalPrivacyControl, recordVisit } from "./device/goatcounter.ts";
 import { loadSettings, saveSettings } from "./device/storage.ts";
 import { keepAwake } from "./device/wake_lock.ts";
 import { PRAYERS } from "./prayers/all.ts";
@@ -405,6 +407,8 @@ function start(
     },
   };
 }
+
+if (reports(location.hostname, globalPrivacyControl())) recordVisit(location.pathname);
 
 const pills = document.querySelector("#prayers");
 const controls = document.querySelector("#controls");

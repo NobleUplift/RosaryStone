@@ -364,6 +364,34 @@ input:focus-visible,
   padding-top: 0;
   font-size: 13px;
   color: var(--mute);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+}
+
+/* The diagnostics link sits in the row beside Privacy, and its panel takes a row of its own. */
+.foot-diagnostics {
+  display: contents;
+}
+
+.foot .diag {
+  flex-basis: 100%;
+}
+
+/* The privacy note: the app's type and colors, at a comfortable reading width. */
+.note p,
+.note ul {
+  max-width: 70ch;
+}
+
+.note h2 {
+  font: 600 18px/1.3 Inter, sans-serif;
+  margin: 24px 0 6px;
+}
+
+.note a {
+  color: var(--rose);
 }
 
 .foot-link {
