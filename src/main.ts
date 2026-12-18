@@ -1,4 +1,4 @@
-import { reports } from "./core/analytics.ts";
+import { isRecitation, reports, type Start } from "./core/analytics.ts";
 import { opensDiagnostics, readLink, writeLink } from "./core/link.ts";
 import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
 import { type Settings, settingsFrom } from "./core/settings.ts";
@@ -11,7 +11,7 @@ import {
   standIn,
   standInNotice,
 } from "./core/voice.ts";
-import { globalPrivacyControl, recordVisit } from "./device/goatcounter.ts";
+import { globalPrivacyControl, recordRecitation, recordVisit } from "./device/goatcounter.ts";
 import { loadSettings, saveSettings } from "./device/storage.ts";
 import { keepAwake } from "./device/wake_lock.ts";
 import { PRAYERS } from "./prayers/all.ts";
@@ -40,6 +40,9 @@ import {
 import { renderPlaybackControls } from "./view/playback.ts";
 
 const texts = PRAYERS.map(parsePrayer);
+
+/** Whether this page sends Visits and Recitations to GoatCounter. */
+const reporting = reports(location.hostname, globalPrivacyControl());
 
 /** What a voice says the moment it is chosen: the closing Amen of the Sign of the Cross. */
 const probe = texts.find((t) => t.id === "signum-crucis");
@@ -135,7 +138,7 @@ function start(
   };
 
   const playback = renderPlaybackControls(playbackRoot, rate, repeat, {
-    onPlay: () => play(text.phrases[spoken].map((_, i) => i), repeat),
+    onPlay: () => play("play", text.phrases[spoken].map((_, i) => i), repeat),
     onStop: () => halt(),
     onVoice: (name) => {
       diagnostics.record({ kind: "note", message: `voice chosen: ${name}` });
@@ -266,8 +269,9 @@ function start(
   /**
    * Speaks the given Phrases of the spoken language in order, one utterance each, as many times as
    * `times` asks. Stops at the end of the last repetition rather than moving on to anything else.
+   * Each lap that is a Recitation is reported the moment it ends.
    */
-  async function play(phrases: readonly number[], times: Repeat): Promise<void> {
+  async function play(start: Start, phrases: readonly number[], times: Repeat): Promise<void> {
     halt();
     if (text.status !== "aligned") return;
 
@@ -279,7 +283,10 @@ function start(
       if (mine !== session) return;
 
       showPosition(repetition, times);
-      if (!await speakPhrases(phrases, mine) || !repeatsAfter(repetition, times)) break;
+      const through = await speakPhrases(phrases, mine);
+      const count = text.phrases[spoken].length;
+      if (reporting && isRecitation(start, phrases, count, through)) recordRecitation();
+      if (!through || !repeatsAfter(repetition, times)) break;
     }
 
     if (mine !== session) return;
@@ -359,7 +366,7 @@ function start(
 
   columns.addEventListener("click", (event) => {
     const phrase = spokenPhraseFrom(event.target);
-    if (phrase !== undefined && voice !== undefined) play([phrase], 1);
+    if (phrase !== undefined && voice !== undefined) play("tap", [phrase], 1);
 
     const tapped = wordTargetFrom(event.target);
 
@@ -384,7 +391,7 @@ function start(
     if (phrase === undefined || voice === undefined) return;
 
     event.preventDefault();
-    play([phrase], 1);
+    play("tap", [phrase], 1);
   });
 
   onVoicesChanged(showVoices);
@@ -408,7 +415,7 @@ function start(
   };
 }
 
-if (reports(location.hostname, globalPrivacyControl())) recordVisit(location.pathname);
+if (reporting) recordVisit(location.pathname);
 
 const pills = document.querySelector("#prayers");
 const controls = document.querySelector("#controls");
