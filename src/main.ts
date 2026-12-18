@@ -1,4 +1,12 @@
-import { isRecitation, reports, type Start } from "./core/analytics.ts";
+import {
+  APP_PATH,
+  counterLine,
+  isRecitation,
+  RECITATION_EVENT,
+  reports,
+  showsCounter,
+  type Start,
+} from "./core/analytics.ts";
 import { opensDiagnostics, readLink, writeLink } from "./core/link.ts";
 import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
 import { type Settings, settingsFrom } from "./core/settings.ts";
@@ -11,7 +19,12 @@ import {
   standIn,
   standInNotice,
 } from "./core/voice.ts";
-import { globalPrivacyControl, recordRecitation, recordVisit } from "./device/goatcounter.ts";
+import {
+  globalPrivacyControl,
+  readCount,
+  recordRecitation,
+  recordVisit,
+} from "./device/goatcounter.ts";
 import { loadSettings, saveSettings } from "./device/storage.ts";
 import { keepAwake } from "./device/wake_lock.ts";
 import { PRAYERS } from "./prayers/all.ts";
@@ -37,6 +50,7 @@ import {
   spokenPhraseFrom,
   wordTargetFrom,
 } from "./view/interlinear.ts";
+import { renderCounter } from "./view/counter.ts";
 import { renderPlaybackControls } from "./view/playback.ts";
 
 const texts = PRAYERS.map(parsePrayer);
@@ -415,7 +429,19 @@ function start(
   };
 }
 
-if (reporting) recordVisit(location.pathname);
+if (reporting) recordVisit(APP_PATH);
+
+/** Shows the prayer and Visit counts in the footer once they load. Nothing is shown on failure. */
+async function showCounter(root: HTMLElement): Promise<void> {
+  const [recitations, visits] = await Promise.all([
+    readCount(RECITATION_EVENT),
+    readCount(APP_PATH),
+  ]);
+  renderCounter(root, counterLine(recitations, visits));
+}
+
+const counter = document.querySelector("#counter");
+if (counter instanceof HTMLElement && showsCounter(globalPrivacyControl())) showCounter(counter);
 
 const pills = document.querySelector("#prayers");
 const controls = document.querySelector("#controls");
