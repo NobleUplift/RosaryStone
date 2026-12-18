@@ -3,7 +3,7 @@
  * failing endpoint is ignored, so measurement never gets in the way of praying.
  */
 
-import { recitationHit, visitHit } from "../core/analytics.ts";
+import { counterUrl, recitationHit, visitHit } from "../core/analytics.ts";
 
 /** Whether the browser sends Global Privacy Control, which the DOM typings don't know yet. */
 export function globalPrivacyControl(): boolean | undefined {
@@ -42,4 +42,21 @@ export function recordVisit(path: string): void {
 /** Records one Recitation. */
 export function recordRecitation(): void {
   send(recitationHit(nonce()));
+}
+
+/**
+ * GoatCounter's formatted count for a page path or event name, or undefined when it can't be read.
+ * A path with no hits answers 404 with a count of "0", so the body is read whatever the status.
+ */
+export async function readCount(path: string): Promise<string | undefined> {
+  try {
+    const response = await fetch(counterUrl(path), { credentials: "omit" });
+    const body: unknown = await response.json();
+    const count = typeof body === "object" && body !== null && "count" in body
+      ? body.count
+      : undefined;
+    return typeof count === "string" ? count : undefined;
+  } catch {
+    return undefined;
+  }
 }

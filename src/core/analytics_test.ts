@@ -1,5 +1,17 @@
 import { assertEquals } from "@std/assert";
-import { isRecitation, LIVE_HOST, recitationHit, reports, visitHit } from "./analytics.ts";
+import {
+  APP_PATH,
+  counterLine,
+  type CounterPart,
+  counterUrl,
+  isRecitation,
+  LIVE_HOST,
+  RECITATION_EVENT,
+  recitationHit,
+  reports,
+  showsCounter,
+  visitHit,
+} from "./analytics.ts";
 
 Deno.test("the live host reports when Global Privacy Control is off or absent", () => {
   assertEquals(reports(LIVE_HOST, false), true);
@@ -87,4 +99,79 @@ Deno.test("a Play that leaves out, repeats or reorders Phrases is no Recitation"
   assertEquals(isRecitation("play", [0, 1, 1, 2, 3], 4, true), false);
   assertEquals(isRecitation("play", [0, 2, 1, 3], 4, true), false);
   assertEquals(isRecitation("play", [], 0, true), false);
+});
+
+const text = (parts: readonly CounterPart[] | undefined) =>
+  parts?.map((part) => `${part.count} ${part.words}`).join(" · ");
+
+Deno.test("the counter reads the Recitation event and the app's page path, never TOTAL", () => {
+  assertEquals(
+    counterUrl(RECITATION_EVENT),
+    "https://nobleuplift.goatcounter.com/counter/recitation.json",
+  );
+  assertEquals(
+    counterUrl(APP_PATH),
+    "https://nobleuplift.goatcounter.com/counter/%2FRosaryStone%2F.json",
+  );
+});
+
+Deno.test("the counter is shown unless the browser sends Global Privacy Control", () => {
+  assertEquals(showsCounter(false), true);
+  assertEquals(showsCounter(undefined), true);
+  assertEquals(showsCounter(true), false);
+});
+
+Deno.test("the counter line gives prayers, then Visits, with thousands separators", () => {
+  assertEquals(
+    text(counterLine("1,234", "56,789")),
+    "1,234 prayers prayed with Rosary Stone · 56,789 visits",
+  );
+});
+
+Deno.test("a count of one is singular", () => {
+  assertEquals(text(counterLine("1", "1")), "1 prayer prayed with Rosary Stone · 1 visit");
+});
+
+Deno.test("plain digits gain separators", () => {
+  assertEquals(
+    text(counterLine("1234567", undefined)),
+    "1,234,567 prayers prayed with Rosary Stone",
+  );
+});
+
+Deno.test("other separators GoatCounter may be set to are read", () => {
+  for (const raw of ["1.234", "1 234", "1\u202f234", "1\u00a0234", "1'234"]) {
+    assertEquals(text(counterLine(raw, undefined)), "1,234 prayers prayed with Rosary Stone", raw);
+  }
+});
+
+Deno.test("either count alone still makes a line", () => {
+  assertEquals(text(counterLine("12", undefined)), "12 prayers prayed with Rosary Stone");
+  assertEquals(text(counterLine(undefined, "40")), "40 visits");
+  assertEquals(text(counterLine("0", "40")), "40 visits");
+});
+
+Deno.test("zero, missing, malformed and oddly separated counts show nothing", () => {
+  for (
+    const raw of [
+      undefined,
+      "0",
+      "",
+      "  ",
+      "abc",
+      "NaN",
+      "-5",
+      "1.5",
+      "12,34",
+      "1,2345",
+      ",123",
+      "123,",
+      "1,234.567",
+      "1,,234",
+      "1e3",
+      "99999999999999999999",
+    ]
+  ) {
+    assertEquals(counterLine(raw, raw), undefined, String(raw));
+  }
 });

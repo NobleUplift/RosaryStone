@@ -398,6 +398,22 @@ input:focus-visible,
   color: var(--mute);
 }
 
+/* The counter line, at the subtitle's size, sits before Privacy and is parted from it by a dot. */
+.foot-count {
+  margin: 0;
+  font-size: 16px;
+}
+
+.foot-count::after {
+  content: "·";
+  margin-left: 16px;
+}
+
+.foot-count-number {
+  font-weight: 600;
+  color: var(--rose);
+}
+
 .diag {
   border-top: 1px solid var(--line);
   padding-top: 12px;
