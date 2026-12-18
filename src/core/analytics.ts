@@ -26,3 +26,27 @@ export function visitHit(path: string, nonce: string): string {
   const params = new URLSearchParams({ p: path, ns: "true", rnd: nonce });
   return `https://${SITE_CODE}.goatcounter.com/count?${params}`;
 }
+
+/** The URL that records one Recitation, as a `recitation` event kept apart from Visits. */
+export function recitationHit(nonce: string): string {
+  const params = new URLSearchParams({ p: "recitation", e: "true", ns: "true", rnd: nonce });
+  return `https://${SITE_CODE}.goatcounter.com/count?${params}`;
+}
+
+/** How playback began: Play, or a tap on a single Phrase. */
+export type Start = "play" | "tap";
+
+/**
+ * Whether one lap of playback was a Recitation: begun with Play, covering every one of the
+ * Prayer's `phraseCount` Phrases in order, and spoken through to the end of the last. Judged by how
+ * the lap began, never by where it ended, so a tapped last Phrase never counts.
+ */
+export function isRecitation(
+  start: Start,
+  phrases: readonly number[],
+  phraseCount: number,
+  spokenThrough: boolean,
+): boolean {
+  return start === "play" && spokenThrough && phraseCount > 0 &&
+    phrases.length === phraseCount && phrases.every((phrase, i) => phrase === i);
+}

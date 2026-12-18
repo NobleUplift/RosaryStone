@@ -3,7 +3,7 @@
  * failing endpoint is ignored, so measurement never gets in the way of praying.
  */
 
-import { visitHit } from "../core/analytics.ts";
+import { recitationHit, visitHit } from "../core/analytics.ts";
 
 /** Whether the browser sends Global Privacy Control, which the DOM typings don't know yet. */
 export function globalPrivacyControl(): boolean | undefined {
@@ -29,7 +29,17 @@ function send(url: string): void {
   }
 }
 
+/** A short random string that only defeats caching. */
+function nonce(): string {
+  return Math.random().toString(36).slice(2, 7);
+}
+
 /** Records one Visit to the page at `path`. */
 export function recordVisit(path: string): void {
-  send(visitHit(path, Math.random().toString(36).slice(2, 7)));
+  send(visitHit(path, nonce()));
+}
+
+/** Records one Recitation. */
+export function recordRecitation(): void {
+  send(recitationHit(nonce()));
 }
