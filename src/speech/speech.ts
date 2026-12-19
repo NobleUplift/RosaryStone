@@ -8,7 +8,14 @@
  */
 
 import type { ReportedVoice, Trace } from "../core/report.ts";
-import { estimatedCharIndex, type Lang, type Phrase, voiceSpeaks, wordsAt } from "../core/text.ts";
+import {
+  estimatedCharIndex,
+  type Lang,
+  type Phrase,
+  spokenPhrase,
+  voiceSpeaks,
+  wordsAt,
+} from "../core/text.ts";
 
 export interface Voice {
   readonly name: string;
@@ -145,10 +152,12 @@ export async function speak(
   if (mine !== run) return "stopped";
 
   return new Promise((resolve) => {
-    const utterance = new SpeechSynthesisUtterance(phrase.text);
     const voice = synth.getVoices().find((v) =>
       v.name === options.voice && speaks(v, options.lang)
     );
+    // Word positions arrive as offsets into this text, not the Phrase as shown.
+    const spoken = spokenPhrase(phrase, options.lang, voice?.lang ?? LOCALES[options.lang]);
+    const utterance = new SpeechSynthesisUtterance(spoken.text);
 
     if (voice === undefined) {
       utterance.lang = LOCALES[options.lang];
@@ -186,8 +195,8 @@ export async function speak(
         if (mine !== run) return quiet();
 
         const elapsed = performance.now() - startedAt;
-        const at = estimatedCharIndex(phrase, options.lang, options.rate, elapsed);
-        const words = wordsAt(phrase, at);
+        const at = estimatedCharIndex(spoken, options.lang, options.rate, elapsed);
+        const words = wordsAt(spoken, at);
         const key = words.join();
 
         if (words.length > 0 && key !== last) {
@@ -224,7 +233,7 @@ export async function speak(
       // A device that reports late still knows better than the estimate.
       reported = true;
       quiet();
-      onWord(wordsAt(phrase, event.charIndex, event.charLength || 0));
+      onWord(wordsAt(spoken, event.charIndex, event.charLength || 0));
     };
     utterance.onend = () => {
       if (mine === run) {
@@ -243,7 +252,7 @@ export async function speak(
 
     trace({
       kind: "queued",
-      text: phrase.text,
+      text: spoken.text,
       lang: utterance.lang,
       voice: voice?.name,
       rate: options.rate,

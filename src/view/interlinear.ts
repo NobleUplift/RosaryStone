@@ -11,6 +11,7 @@ import {
   type Phrase,
   phrasesOfStanza,
   type PrayerText,
+  type Run,
   type WordRef,
 } from "../core/text.ts";
 
@@ -25,6 +26,18 @@ const PREFIX: Readonly<Record<Column, string>> = { spoken: "s", follow: "f" };
 
 function wordId(column: Column, ref: WordRef): string {
   return `${PREFIX[column]}${ref.phrase}-${ref.word}`;
+}
+
+/** A Run's base text, with its reading above it as ruby. Pronunciations are never shown. */
+function renderRun(run: Run): Node {
+  if (run.reading === undefined) return document.createTextNode(run.base);
+
+  const ruby = document.createElement("ruby");
+  const reading = document.createElement("rt");
+  reading.textContent = run.reading;
+  ruby.append(run.base, reading);
+
+  return ruby;
 }
 
 /** The words of one Phrase, as highlightable spans with the plain text left between them. */
@@ -59,7 +72,7 @@ function renderPhrase(
     span.dataset.column = column;
     span.dataset.phrase = String(at);
     span.dataset.word = String(index);
-    span.textContent = word.text;
+    span.append(...word.runs.map(renderRun));
     element.append(span);
 
     cursor = word.end;

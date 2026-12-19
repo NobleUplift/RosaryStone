@@ -21,7 +21,11 @@ export const LANG_NAMES: Readonly<Record<Lang, string>> = {
  * subtags with an underscore.
  */
 export function voiceSpeaks(tag: string, lang: Lang): boolean {
-  return tag.toLowerCase().split(/[-_]/)[0] === lang;
+  return primarySubtag(tag) === lang;
+}
+
+function primarySubtag(tag: string): string {
+  return tag.toLowerCase().split(/[-_]/)[0];
 }
 
 /** Whether a Prayer's words are annotated with Concepts, and so whether it can be played. */
@@ -54,22 +58,69 @@ export interface PrayerSource {
   readonly stanzas: readonly Readonly<Record<Lang, readonly string[]>>[];
 }
 
-export interface Word {
+/** Text spoken in place of a Run's base text, and never shown. */
+export interface Pronunciation {
   readonly text: string;
-  readonly concepts: readonly number[];
-  /** Character offsets into the Phrase's text, which is how a word with no spaces is located. */
+  /** The primary subtag of the only voices it applies to, such as `it`. Missing means every voice. */
+  readonly voice?: string;
+}
+
+/** A stretch of a word's base text, with what annotates it. Unannotated text is a Run too. */
+export interface Run {
+  readonly base: string;
+  /** Shown above the base text as ruby, and never spoken. */
+  readonly reading?: string;
+  readonly pronunciations: readonly Pronunciation[];
+}
+
+/** Where a word sits in some text, by character offsets. */
+export interface Span {
   readonly start: number;
   readonly end: number;
 }
 
-export interface Phrase {
-  /** The Phrase as read, with the markup removed. */
+/** Text with its words located in it: a Phrase as shown, or as spoken. */
+export interface LocatedText {
+  readonly text: string;
+  readonly words: readonly Span[];
+}
+
+export interface Word extends Span {
+  /** The word as shown, with readings, pronunciations and run markers removed. */
+  readonly text: string;
+  readonly concepts: readonly number[];
+  /** The word's base text in order, so `text` is their bases joined. */
+  readonly runs: readonly Run[];
+}
+
+export interface Phrase extends LocatedText {
+  /**
+   * The Phrase as shown, with the markup removed. Word offsets point into it, which is how a word
+   * with no spaces is located.
+   */
   readonly text: string;
   readonly words: readonly Word[];
   readonly stanza: number;
   /** Position within the Stanza. */
   readonly index: number;
 }
+
+/**
+ * A Phrase as one voice will say it. Word `i` here is word `i` of the Phrase, so the offsets a
+ * voice reports in this text locate the same words that are shown.
+ */
+export interface SpokenPhrase extends LocatedText {
+  readonly text: string;
+  readonly words: readonly Span[];
+}
+
+/** Rewrites base text so a voice of another language says it as the text's own language would. */
+export type Respeller = (base: string) => string;
+
+/**
+ * Respellers keyed by the text's language and then by the primary subtag of the voice reading it.
+ */
+export const RESPELLERS: Partial<Record<Lang, Readonly<Record<string, Respeller>>>> = {};
 
 export interface PrayerText {
   readonly id: string;
@@ -108,6 +159,134 @@ function parseConcepts(source: string): readonly number[] {
   return concepts;
 }
 
+/** The Han characters that end a run, when no marker says where it starts. */
+const HAN_RUN = /[\p{Script=Han}々]+$/u;
+
+/** Marks where a run starts, as in Aozora Bunko ruby. Neither shown nor spoken. */
+const RUN_MARKER = "｜";
+
+const CLOSING: Readonly<Record<string, string>> = { "[": "]", "<": ">" };
+
+const ANNOTATION_MARKUP = /[[\]<>｜]/;
+
+const VOICE_TAG = /^[a-z]+$/;
+
+/** A Run while its word is still being parsed, so later brackets can annotate it. */
+interface OpenRun {
+  base: string;
+  reading?: string;
+  pronunciations: Pronunciation[];
+}
+
+interface ParsedWord {
+  readonly runs: readonly Run[];
+  /** What is wrong with the markup, for the validator. Parsing carries on past each one. */
+  readonly errors: readonly string[];
+}
+
+/**
+ * Splits a word's markup into its runs. A bracket annotates the run just before it: the Han
+ * characters ending there, or else everything back to the word's start or the previous bracket,
+ * or else everything back to a run marker. A bracket straight after another annotates the same run.
+ */
+function parseWord(source: string): ParsedWord {
+  const runs: OpenRun[] = [];
+  const errors: string[] = [];
+  let pending = "";
+  let marker = -1;
+  let annotated: OpenRun | undefined;
+
+  const plain = (text: string) => {
+    if (text !== "") runs.push({ base: text, pronunciations: [] });
+  };
+
+  const takeRun = (): OpenRun | undefined => {
+    if (marker < 0 && pending === "") return annotated;
+
+    const split = marker >= 0 ? marker : (HAN_RUN.exec(pending)?.index ?? 0);
+    marker = -1;
+    if (split === pending.length) return undefined;
+
+    plain(pending.slice(0, split));
+    const run: OpenRun = { base: pending.slice(split), pronunciations: [] };
+    runs.push(run);
+    pending = "";
+
+    return run;
+  };
+
+  const literal = (char: string) => {
+    pending += char;
+    annotated = undefined;
+  };
+
+  let i = 0;
+
+  while (i < source.length) {
+    const char = source[i];
+    const closing = CLOSING[char];
+
+    if (closing === undefined) {
+      if (char === "]" || char === ">") {
+        errors.push(`a stray "${char}"`);
+        literal(char);
+      } else if (char === RUN_MARKER) {
+        if (marker >= 0) errors.push(`a "${RUN_MARKER}" not followed by a bracket`);
+        marker = pending.length;
+        annotated = undefined;
+      } else {
+        literal(char);
+      }
+
+      i++;
+      continue;
+    }
+
+    const close = source.indexOf(closing, i + 1);
+    const content = close < 0 ? "" : source.slice(i + 1, close);
+
+    if (close < 0 || ANNOTATION_MARKUP.test(content)) {
+      errors.push(`an unclosed "${char}"`);
+      literal(char);
+      i++;
+      continue;
+    }
+
+    i = close + 1;
+    const run = takeRun();
+    annotated = run;
+
+    if (run === undefined) {
+      errors.push(`a "${char}" with no base text before it`);
+      continue;
+    }
+
+    if (char === "[") {
+      if (content === "") errors.push("an empty reading");
+      else if (run.reading !== undefined) errors.push(`two readings on "${run.base}"`);
+      else run.reading = content;
+      continue;
+    }
+
+    const colon = content.indexOf(":");
+    const voice = colon < 0 ? undefined : content.slice(0, colon);
+    const text = content.slice(colon + 1);
+
+    if (voice !== undefined && !VOICE_TAG.test(voice)) {
+      errors.push(`the pronunciation tag "${voice}", which is not lowercase letters`);
+    } else if (text === "") {
+      errors.push("an empty pronunciation");
+    } else {
+      run.pronunciations.push(voice === undefined ? { text } : { text, voice });
+    }
+  }
+
+  if (marker >= 0) errors.push(`a "${RUN_MARKER}" not followed by a bracket`);
+  plain(pending);
+
+  return { runs, errors };
+}
+
 /** Parses one Phrase of `{word|concepts}` markup into its text and the words located within it. */
 export function parsePhrase(source: string, stanza: number, index: number): Phrase {
   const words: Word[] = [];
@@ -117,10 +296,12 @@ export function parsePhrase(source: string, stanza: number, index: number): Phra
   for (const match of source.matchAll(MARKUP)) {
     text += source.slice(last, match.index);
 
-    const word = match[1];
+    const { runs } = parseWord(match[1]);
+    const word = runs.map((run) => run.base).join("");
     words.push({
       text: word,
       concepts: parseConcepts(match[2]),
+      runs,
       start: text.length,
       end: text.length + word.length,
     });
@@ -158,7 +339,7 @@ export interface PrayerReport {
   readonly warnings: readonly string[];
 }
 
-const STRAY_MARKUP = /[{}|]/;
+const STRAY_MARKUP = /[{}|[\]<>｜]/;
 
 /** Checks a Prayer's data for the mistakes that hand annotation makes easy. */
 export function validatePrayer(source: PrayerSource): PrayerReport {
@@ -199,6 +380,10 @@ export function validatePrayer(source: PrayerSource): PrayerReport {
         }
 
         for (const match of matches) {
+          for (const error of parseWord(match[1]).errors) {
+            errors.push(`${at} has ${error} in "${match[1]}"`);
+          }
+
           for (const part of match[2].split(",")) {
             if (part.trim() === "") continue;
 
@@ -244,12 +429,54 @@ export function phrasesOfStanza(
 }
 
 /**
- * The words of a Phrase covered by a character range. Speech reports where it is by character
- * offset, and Japanese has no spaces to split on, so the range is the only thing that locates a
- * word in either case.
+ * How a voice will say one Run: a pronunciation for the voice's language, else one for every
+ * voice, else the base text respelled for the voice, else the base text as written.
+ */
+function spokenRun(run: Run, voice: string, respell: Respeller | undefined): string {
+  const pronounced = run.pronunciations.find((p) => p.voice === voice) ??
+    run.pronunciations.find((p) => p.voice === undefined);
+  if (pronounced !== undefined) return pronounced.text;
+
+  return respell === undefined ? run.base : respell(run.base);
+}
+
+/**
+ * The text to give a voice for a Phrase in `lang`, with its words located in it. `voiceTag` is the
+ * voice's BCP 47 tag as the platform reports it. Readings are never spoken, and the text between
+ * words is kept as shown.
+ */
+export function spokenPhrase(
+  phrase: Phrase,
+  lang: Lang,
+  voiceTag: string,
+  respellers: Partial<Record<Lang, Readonly<Record<string, Respeller>>>> = RESPELLERS,
+): SpokenPhrase {
+  const voice = primarySubtag(voiceTag);
+  const respell = respellers[lang]?.[voice];
+  const words: Span[] = [];
+  let text = "";
+  let cursor = 0;
+
+  for (const word of phrase.words) {
+    text += phrase.text.slice(cursor, word.start);
+    const start = text.length;
+
+    for (const run of word.runs) text += spokenRun(run, voice, respell);
+
+    words.push({ start, end: text.length });
+    cursor = word.end;
+  }
+
+  return { text: text + phrase.text.slice(cursor), words };
+}
+
+/**
+ * The words of a Phrase covered by a character range of the text a voice was given. Speech reports
+ * where it is by character offset, and Japanese has no spaces to split on, so the range is the only
+ * thing that locates a word in either case.
  */
 export function wordsAt(
-  phrase: Phrase,
+  phrase: LocatedText,
   charIndex: number,
   charLength = 0,
 ): readonly number[] {
@@ -292,7 +519,7 @@ const PAUSE_WEIGHT = 4;
  * reached, so a word stays lit through the pause after it rather than the next one lighting early.
  */
 export function estimatedCharIndex(
-  phrase: Phrase,
+  phrase: LocatedText,
   lang: Lang,
   rate: number,
   elapsedMs: number,

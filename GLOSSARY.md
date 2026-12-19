@@ -34,6 +34,17 @@ the next unused id, and a retired one leaves a gap that nothing has to fill. A w
 several concepts or none.
 _Avoid_: Unit, sense, meaning, gloss
 
+**Reading**:
+How part of a word is read, shown above it as ruby and never spoken, written in square brackets
+after the characters it annotates: `{恵[めぐ]み|4}`. Furigana are Readings.
+_Avoid_: Furigana, as the general term, since nothing limits Readings to Japanese
+
+**Pronunciation**:
+Text spoken in place of part of a word and never shown, written in angle brackets after the
+characters it replaces: `{gratia<grazia>|3}`. It may name the one voice language it is for, as in
+`<it:grazia>`, and then applies only to voices of that language.
+_Avoid_: Reading, which is shown and never spoken
+
 **Aligned**:
 The relationship between two words in different languages that share a Concept. Highlighting a
 spoken word highlights the words aligned with it.
