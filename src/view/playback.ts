@@ -175,7 +175,10 @@ export function renderPlaybackControls(
       voice.replaceChildren(...voices.map((v) => {
         const option = document.createElement("option");
         option.value = v.name;
-        option.textContent = v.local ? v.name : `${v.name} (online)`;
+        const notes = [v.respelledAs, v.local ? undefined : "online"].filter((n) =>
+          n !== undefined
+        );
+        option.textContent = notes.length === 0 ? v.name : `${v.name} (${notes.join(", ")})`;
         return option;
       }));
       voice.disabled = false;

@@ -4,6 +4,8 @@
  * DOM, speech or the clock.
  */
 
+import { latinAsItalian } from "./latin.ts";
+
 export type Lang = "en" | "es" | "ja" | "la";
 
 export const LANGS: readonly Lang[] = ["en", "es", "ja", "la"];
@@ -24,7 +26,20 @@ export function voiceSpeaks(tag: string, lang: Lang): boolean {
   return primarySubtag(tag) === lang;
 }
 
-function primarySubtag(tag: string): string {
+/**
+ * Whether a voice can read text in `lang`: it speaks the language, or a respeller turns the text
+ * into its own language's spelling.
+ */
+export function voiceReads(tag: string, lang: Lang): boolean {
+  return voiceSpeaks(tag, lang) || RESPELLERS[lang]?.[primarySubtag(tag)] !== undefined;
+}
+
+/** The primary subtags of the voices that read `lang` through a respeller. */
+export function respellingVoices(lang: Lang): readonly string[] {
+  return Object.keys(RESPELLERS[lang] ?? {});
+}
+
+export function primarySubtag(tag: string): string {
   return tag.toLowerCase().split(/[-_]/)[0];
 }
 
@@ -119,8 +134,11 @@ export type Respeller = (base: string) => string;
 
 /**
  * Respellers keyed by the text's language and then by the primary subtag of the voice reading it.
+ * Few devices have a Latin voice, and ecclesiastical Latin is said much as Italian is spelled.
  */
-export const RESPELLERS: Partial<Record<Lang, Readonly<Record<string, Respeller>>>> = {};
+export const RESPELLERS: Partial<Record<Lang, Readonly<Record<string, Respeller>>>> = {
+  la: { it: latinAsItalian },
+};
 
 export interface PrayerText {
   readonly id: string;

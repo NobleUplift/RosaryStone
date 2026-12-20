@@ -12,6 +12,7 @@ import { describePosition, type Repeat, repeatsAfter } from "./core/repeat.ts";
 import { type Settings, settingsFrom } from "./core/settings.ts";
 import { highlightFor, type Lang, parsePrayer, type Phrase } from "./core/text.ts";
 import {
+  defaultVoice,
   failureNotice,
   faultOf,
   noVoiceNotice,
@@ -184,8 +185,11 @@ function start(
   };
 
   const showVoices = () => {
-    const preferred = chosenVoice !== undefined && !broken.has(chosenVoice) ? chosenVoice : voice;
-    voice = playback.showVoices(voicesFor(spoken), preferred);
+    const voices = voicesFor(spoken);
+    const preferred = chosenVoice !== undefined && !broken.has(chosenVoice)
+      ? chosenVoice
+      : voice ?? defaultVoice(voices, spoken)?.name;
+    voice = playback.showVoices(voices, preferred);
 
     if (voice !== undefined) {
       if (warnedNoVoice) notify(undefined);

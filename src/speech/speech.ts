@@ -13,9 +13,11 @@ import {
   type Lang,
   type Phrase,
   spokenPhrase,
+  voiceReads,
   voiceSpeaks,
   wordsAt,
 } from "../core/text.ts";
+import { languageName, voicesReading } from "../core/voice.ts";
 
 export interface Voice {
   readonly name: string;
@@ -24,6 +26,11 @@ export interface Voice {
   readonly local: boolean;
   /** The platform's own default for this language. */
   readonly isDefault: boolean;
+  /**
+   * The voice's own language, in English, when it reads the text through a respeller rather than
+   * speaking the text's language, such as Italian for Latin.
+   */
+  readonly respelledAs?: string;
 }
 
 export interface SpeakOptions {
@@ -73,8 +80,8 @@ export function onTrace(listener: (trace: Trace) => void): void {
   tracer = listener;
 }
 
-function speaks(voice: SpeechSynthesisVoice, lang: Lang): boolean {
-  return voiceSpeaks(voice.lang, lang);
+function reads(voice: SpeechSynthesisVoice, lang: Lang): boolean {
+  return voiceReads(voice.lang, lang);
 }
 
 function delay(ms: number): Promise<void> {
@@ -94,12 +101,18 @@ export function voicesListed(): boolean {
 export function voicesFor(lang: Lang): readonly Voice[] {
   if (synth === undefined) return [];
 
-  return synth.getVoices().filter((voice) => speaks(voice, lang)).map((voice) => ({
-    name: voice.name,
-    lang: voice.lang,
-    local: voice.localService,
-    isDefault: voice.default,
-  }));
+  return voicesReading(synth.getVoices(), lang).map((voice) => {
+    const listed = {
+      name: voice.name,
+      lang: voice.lang,
+      local: voice.localService,
+      isDefault: voice.default,
+    };
+
+    return voiceSpeaks(voice.lang, lang)
+      ? listed
+      : { ...listed, respelledAs: languageName(voice.lang) };
+  });
 }
 
 /** Every voice the device reports, in any language, as it reports it. */
@@ -152,9 +165,7 @@ export async function speak(
   if (mine !== run) return "stopped";
 
   return new Promise((resolve) => {
-    const voice = synth.getVoices().find((v) =>
-      v.name === options.voice && speaks(v, options.lang)
-    );
+    const voice = synth.getVoices().find((v) => v.name === options.voice && reads(v, options.lang));
     // Word positions arrive as offsets into this text, not the Phrase as shown.
     const spoken = spokenPhrase(phrase, options.lang, voice?.lang ?? LOCALES[options.lang]);
     const utterance = new SpeechSynthesisUtterance(spoken.text);
