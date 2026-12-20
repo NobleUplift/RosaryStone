@@ -24,9 +24,9 @@ export const ourFather: PrayerSource = {
       ],
       ja: [
         // A Japanese relative clause has no word for "who", and よ marks the address itself.
-        "{天|6}{に|5}{おられる|4}{わたしたち|1}{の|1}{父|2}{よ|}、",
+        "{天[てん]|6}{に|5}{おられる|4}{わたしたち|1}{の|1}{父[ちち]|2}{よ|}、",
         // み is the honorific that carries the "thy", as ご does in the Hail Mary.
-        "{み|9}{名|10}{が|}{聖とされ|7}{ますように|8}。",
+        "{み|9}{名[な]|10}{が|}{聖[せい]とされ|7}{ますように|8}。",
       ],
       la: [
         "{Pater|2} {noster|1}, {qui|3} {es|4} {in|5} {caelis|6},",
@@ -48,9 +48,9 @@ export const ourFather: PrayerSource = {
         "{hágase|6} {tu|4} {voluntad|5} {en|7} {la|} {tierra|8} {como|9} {en|10} {el|} {cielo|11}.",
       ],
       ja: [
-        "{み|1}{国|2}{が|}{来ますように|3}。",
-        "{み|4}{こころ|5}{が|}{天|11}{に|10}{行われる|6}{とおり|9}",
-        "{地|8}{に|7}{も|12}{行われますように|6}。",
+        "{み|1}{国[くに]|2}{が|}{来[き]ますように|3}。",
+        "{み|4}{こころ|5}{が|}{天[てん]|11}{に|10}{行[おこな]われる|6}{とおり|9}",
+        "{地[ち]|8}{に|7}{も|12}{行[おこな]われますように|6}。",
       ],
       la: [
         "{Adveniat|3} {regnum|2} {tuum|1}.",
@@ -75,11 +75,11 @@ export const ourFather: PrayerSource = {
       ],
       ja: [
         // お...ください is the honorific request pattern around the verb, as in the Hail Mary.
-        "{わたしたち|4}{の|4}{日ごと|5}{の|}{糧|6}{を|}{今日|3}{も|}{お|}{与え|1}{ください|}。",
-        "{わたしたち|10}{の|10}{罪|11}{を|}{お|}{ゆるし|8}{ください|}。",
+        "{わたしたち|4}{の|4}{日[ひ]ごと|5}{の|}{糧[かて]|6}{を|}{今日[きょう]|3}{も|}{お|}{与[あた]え|1}{ください|}。",
+        "{わたしたち|10}{の|10}{罪[つみ]|11}{を|}{お|}{ゆるし|8}{ください|}。",
         // Japanese makes "as we forgive" a sentence of its own, "we too forgive others", so it
         // has no "as", and 人 says only who is forgiven, not what they did.
-        "{わたしたち|13}{も|18}{人|15}{を|}{ゆるし|14}{ます|}。",
+        "{わたしたち|13}{も|18}{人[ひと]|15}{を|}{ゆるし|14}{ます|}。",
       ],
       la: [
         "{Panem|6} {nostrum|4} {quotidianum|5} {da|1} {nobis|2} {hodie|3},",
@@ -106,8 +106,8 @@ export const ourFather: PrayerSource = {
       ],
       ja: [
         // ず is the negation, fused onto the causative "make fall into".
-        "{わたしたち|3}{を|}{誘惑|6}{に|5}{おちいらせ|2}{ず|4}、",
-        "{悪|11}{から|10}{お|}{救い|8}{ください|}。",
+        "{わたしたち|3}{を|}{誘[ゆう]惑[わく]|6}{に|5}{おちいらせ|2}{ず|4}、",
+        "{悪[あく]|11}{から|10}{お|}{救[すく]い|8}{ください|}。",
         "{アーメン|12}。",
       ],
       la: [
