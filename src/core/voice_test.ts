@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import {
+  defaultVoice,
   failureNotice,
   faultOf,
   installSteps,
@@ -8,6 +9,7 @@ import {
   standIn,
   standInNotice,
   type VoiceChoice,
+  voicesReading,
 } from "./voice.ts";
 
 const ANDROID_FIREFOX = "Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0";
@@ -75,7 +77,7 @@ Deno.test("once every voice has failed there is nothing to fall back to", () => 
 Deno.test("install instructions name the language as the device's settings list it", () => {
   assertStringIncludes(installSteps("android", "es"), "Install voice data and download Spanish");
   assertStringIncludes(installSteps("ios", "ja"), "Spoken Content › Voices, choose Japanese");
-  assertStringIncludes(installSteps("windows", "la"), "add Latin");
+  assertStringIncludes(installSteps("windows", "es"), "add Spanish");
 });
 
 Deno.test("every platform gets instructions of its own", () => {
@@ -85,9 +87,39 @@ Deno.test("every platform gets instructions of its own", () => {
 });
 
 Deno.test("a language with no voice is explained before play, with how to install one", () => {
-  const notice = noVoiceNotice("android", "la", true);
-  assertStringIncludes(notice, "no Latin voice");
-  assertStringIncludes(notice, installSteps("android", "la"));
+  const notice = noVoiceNotice("android", "es", true);
+  assertStringIncludes(notice, "no Spanish voice");
+  assertStringIncludes(notice, installSteps("android", "es"));
+});
+
+Deno.test("Latin's install steps are for an Italian voice, which can read it", () => {
+  assertStringIncludes(installSteps("windows", "la"), "add Italian");
+  const notice = noVoiceNotice("ios", "la", true);
+  assertStringIncludes(notice, "no Latin or Italian voice");
+  assertStringIncludes(notice, installSteps("ios", "la"));
+  assertStringIncludes(failureNotice("Alice", "", "ios", "la"), "no other Latin or Italian voice");
+});
+
+const device = [
+  { name: "Samantha", lang: "en-US", isDefault: true },
+  { name: "Alice", lang: "it-IT", isDefault: false },
+  { name: "Federica", lang: "it_IT", isDefault: true },
+  { name: "Ecclesia", lang: "la", isDefault: false },
+];
+
+Deno.test("Latin lists a Latin voice first, then Italian voices, and no others", () => {
+  assertEquals(voicesReading(device, "la").map((v) => v.name), ["Ecclesia", "Alice", "Federica"]);
+  assertEquals(voicesReading(device, "en").map((v) => v.name), ["Samantha"]);
+});
+
+Deno.test("a Latin voice is the default for Latin, even over a default Italian voice", () => {
+  assertEquals(defaultVoice(device, "la")?.name, "Ecclesia");
+});
+
+Deno.test("with no Latin voice, Latin defaults to the Italian voices' own default", () => {
+  assertEquals(defaultVoice(device.slice(0, 3), "la")?.name, "Federica");
+  assertEquals(defaultVoice(device.slice(0, 2), "la")?.name, "Alice");
+  assertEquals(defaultVoice(device.slice(0, 1), "la"), undefined);
 });
 
 Deno.test("a browser without speech says so rather than suggesting an install", () => {

@@ -45,6 +45,13 @@ characters it replaces: `{gratia<grazia>|3}`. It may name the one voice language
 `<it:grazia>`, and then applies only to voices of that language.
 _Avoid_: Reading, which is shown and never spoken
 
+**Respelling**:
+A word's base text rewritten in another language's spelling, so that language's voice says it as
+the text's own language would. Latin is respelled as Italian for Italian voices, following the
+ecclesiastical pronunciation. A Pronunciation for the voice's language comes before it, and a voice
+that speaks the text's own language hears no Respelling.
+_Avoid_: Transliteration, which changes the script rather than the spelling
+
 **Aligned**:
 The relationship between two words in different languages that share a Concept. Highlighting a
 spoken word highlights the words aligned with it.
@@ -59,7 +66,8 @@ The language read aloud, and the one whose words drive the highlighting.
 
 **Follow language**:
 The language shown alongside, never read aloud. Any language can be either; one can be spoken only
-where the device has a voice for it.
+where the device has a voice that reads it. Latin is spoken through Italian voices by Respelling,
+since almost no device has a Latin voice.
 
 ### Use
 

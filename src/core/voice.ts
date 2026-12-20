@@ -4,7 +4,7 @@
  * another voice may stand in and how to explain the problem on their own device.
  */
 
-import type { Lang } from "./text.ts";
+import { type Lang, primarySubtag, respellingVoices, voiceReads, voiceSpeaks } from "./text.ts";
 
 /** The operating system, as far as install instructions differ between them. */
 export type Platform = "android" | "ios" | "macos" | "windows" | "linux" | "other";
@@ -31,6 +31,58 @@ const SETTINGS_NAMES: Readonly<Record<Lang, string>> = {
   ja: "Japanese",
   la: "Latin",
 };
+
+const ENGLISH_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
+
+/** A voice language's name in English, such as Italian for `it-IT`. */
+export function languageName(tag: string): string {
+  const primary = primarySubtag(tag);
+  return ENGLISH_NAMES.of(primary) ?? primary;
+}
+
+/**
+ * The voices that can read `lang`, those speaking it first and then those reading it through a
+ * respeller, so a device that gains a voice for the language offers it ahead of the rest.
+ */
+export function voicesReading<T extends { readonly lang: string }>(
+  voices: readonly T[],
+  lang: Lang,
+): readonly T[] {
+  const rank = (voice: T) =>
+    voiceSpeaks(voice.lang, lang) ? -1 : respellingVoices(lang).indexOf(primarySubtag(voice.lang));
+
+  return voices.filter((voice) => voiceReads(voice.lang, lang))
+    .map((voice, i) => ({ voice, i, rank: rank(voice) }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map(({ voice }) => voice);
+}
+
+/**
+ * The voice to use when none is chosen: the platform's default, else the first, among the voices
+ * that speak `lang`, or among those reading it through a respeller if none speaks it.
+ */
+export function defaultVoice<T extends { readonly lang: string; readonly isDefault: boolean }>(
+  voices: readonly T[],
+  lang: Lang,
+): T | undefined {
+  const speaking = voices.filter((voice) => voiceSpeaks(voice.lang, lang));
+  const pool = speaking.length > 0 ? speaking : voicesReading(voices, lang);
+  return pool.find((voice) => voice.isDefault) ?? pool[0];
+}
+
+/**
+ * The language a device should install a voice for, to read `lang`: the language itself, or the
+ * one that reads it through a respeller, since those voices are the ones devices actually offer.
+ */
+function installName(lang: Lang): string {
+  const respelling = respellingVoices(lang)[0];
+  return respelling === undefined ? SETTINGS_NAMES[lang] : languageName(respelling);
+}
+
+/** Every language whose voices can read `lang`, as in "Latin or Italian". */
+function readersName(lang: Lang): string {
+  return [SETTINGS_NAMES[lang], ...respellingVoices(lang).map(languageName)].join(" or ");
+}
 
 /**
  * iPadOS reports itself as a Mac, so only its touch screen tells the two apart. ChromeOS mentions
@@ -80,7 +132,7 @@ export function standIn(
 
 /** How to install a voice for `lang` on `platform`, in a sentence or two. */
 export function installSteps(platform: Platform, lang: Lang): string {
-  const name = SETTINGS_NAMES[lang];
+  const name = installName(lang);
 
   switch (platform) {
     case "android":
@@ -108,7 +160,7 @@ export function installSteps(platform: Platform, lang: Lang): string {
 /** Said before Play when the spoken language cannot be spoken at all. */
 export function noVoiceNotice(platform: Platform, lang: Lang, speechSupported: boolean): string {
   if (!speechSupported) return "This browser cannot read aloud.";
-  return `This device has no ${SETTINGS_NAMES[lang]} voice, so it cannot read this aloud. ` +
+  return `This device has no ${readersName(lang)} voice, so it cannot read this aloud. ` +
     installSteps(platform, lang);
 }
 
@@ -149,7 +201,7 @@ export function failureNotice(
   }
 
   return sentences(
-    `${failed ?? "The voice"} could not speak, and no other ${SETTINGS_NAMES[lang]} voice on ` +
+    `${failed ?? "The voice"} could not speak, and no other ${readersName(lang)} voice on ` +
       `this device works.`,
     why(error, platform, lang),
   );

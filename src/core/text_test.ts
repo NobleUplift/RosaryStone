@@ -12,6 +12,7 @@ import {
   RESPELLERS,
   spokenPhrase,
   validatePrayer,
+  voiceReads,
   voiceSpeaks,
   type Word,
   type WordRef,
@@ -287,8 +288,19 @@ Deno.test("a registered respeller rewrites the base text for its voice language 
 });
 
 Deno.test("nothing is respelled when no respeller is registered", () => {
-  assertEquals(RESPELLERS, {});
-  assertEquals(spokenPhrase(sample, "la", "it-IT").text, "celi grazia Ave");
+  assertEquals(spokenPhrase(sample, "la", "it-IT", {}).text, "celi grazia Ave");
+});
+
+Deno.test("Latin is respelled for Italian voices only", () => {
+  assertEquals(Object.keys(RESPELLERS), ["la"]);
+  assertEquals(Object.keys(RESPELLERS.la ?? {}), ["it"]);
+});
+
+Deno.test("an Italian voice can read Latin, though it does not speak it", () => {
+  assert(voiceReads("it-IT", "la"));
+  assert(!voiceSpeaks("it-IT", "la"));
+  assert(voiceReads("la", "la"));
+  assert(!voiceReads("it-IT", "es"));
 });
 
 const CITED = { title: "Fixture", publisher: "Fixture", url: "https://example.com/" };

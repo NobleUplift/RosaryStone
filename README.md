@@ -48,8 +48,11 @@ Runs entirely in the browser and is served from GitHub Pages. No backend, no acc
 calls of our own.
 
 Every language can be spoken or followed: English, Spanish, Japanese and Latin. A language is
-spoken with whatever voices the device has installed, so Latin is read aloud only on a device with
-a Latin voice. Without a voice for the spoken language, playback stays disabled.
+spoken with whatever voices the device has installed. Almost no device has a Latin voice, so Latin
+is read by an Italian voice instead: each word is respelled in Italian spelling, following the
+ecclesiastical pronunciation in the Liber Usualis, and the voice picker marks those voices as
+Italian. A real Latin voice, where a device has one, comes first and hears the Latin unchanged.
+Without a voice for the spoken language, playback stays disabled.
 
 ## Status
 
