@@ -42,11 +42,11 @@ export const hailMary: PrayerSource = {
         "{主[しゅ]|6}{は|}{あなた|8}{とともに|7}{おられます|9}。",
       ],
       la: [
-        "{Ave|1} {Maria|2}",
+        "{Ave|1} {María|2}",
         // gratia is ablative, so it fuses the "of" into the noun.
-        "{gratia|4,5} {plena|3}",
+        "{grátia|4,5} {plena|3}",
         // tecum is te plus cum, and Latin states no copula.
-        "{Dominus|6} {tecum|7,8}.",
+        "{Dóminus|6} {tecum|7,8}.",
       ],
     },
     {
@@ -69,9 +69,9 @@ export const hailMary: PrayerSource = {
         "{ご|11}{胎[たい]内[ない]|12}{の|10}{御[おん]<おん>|}{子[こ]|9}{イエス|13}{も|}{祝[しゅく]福[ふく]されています|7,8}。",
       ],
       la: [
-        "{Benedicta|1} {tu|2} {in|4} {mulieribus|5}",
+        "{Benedícta|1} {tu|2} {in|4} {muliéribus|5}",
         // ventris is genitive, fusing the "of" into the womb.
-        "{et|6} {benedictus|7} {fructus|9} {ventris|10,12} {tui|11}, {Iesus|13}.",
+        "{et|6} {benedíctus|7} {fructus|9} {ventris|10,12} {tui|11}, {Iesus|13}.",
       ],
     },
     {
@@ -103,10 +103,10 @@ export const hailMary: PrayerSource = {
         "{アーメン|17}。",
       ],
       la: [
-        "{Sancta|1} {Maria|2}",
+        "{Sancta|1} {María|2}",
         // Dei is genitive, fusing the "of" into God.
         "{Mater|3} {Dei|4,5}",
-        "{ora|6} {pro|7} {nobis|8} {peccatoribus|9}",
+        "{ora|6} {pro|7} {nobis|8} {peccatóribus|9}",
         // mortis is genitive in the same way, and nostrae agrees with it.
         "{nunc|10} {et|11} {in|12} {hora|13} {mortis|14,16} {nostrae|15}",
         "{Amen|17}.",

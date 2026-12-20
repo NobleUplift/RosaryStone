@@ -48,6 +48,21 @@ Deno.test("x is ks, and xc before e or i is ksh", () => {
   assertEquals(latinAsItalian("excelsis"), "ecscelsis");
 });
 
+Deno.test("an acute stress accent becomes Italian's grave accent", () => {
+  assertEquals(latinAsItalian("Dóminus"), "Dòminus");
+  assertEquals(latinAsItalian("sanctificétur"), "sanctificètur");
+  assertEquals(latinAsItalian("líbera"), "lìbera");
+  assertEquals(latinAsItalian("Advéniat"), "Advèniat");
+  assertEquals(latinAsItalian("indúcas"), "indùcas");
+});
+
+Deno.test("the other rules still apply beside an accented vowel", () => {
+  assertEquals(latinAsItalian("tentatiónem"), "tentaziònem");
+  assertEquals(latinAsItalian("hódie"), "òdie");
+  assertEquals(latinAsItalian("misericórdiae"), "misericòrdie");
+  assertEquals(latinAsItalian("Chérubim"), "Chèrubim");
+});
+
 Deno.test("what Italian already spells the Latin way is left alone", () => {
   for (const word of ["Regina", "regnum", "qui", "ecce", "descendit", "misericordia", "Dei"]) {
     assertEquals(latinAsItalian(word), word);
@@ -59,14 +74,14 @@ Deno.test("an Italian voice reads the whole Hail Mary respelled, its words still
   const spoken = prayer.phrases.la.map((phrase) => spokenPhrase(phrase, "la", "it-IT"));
 
   assertEquals(spoken.map((s) => s.text), [
-    "Ave Maria",
-    "grazia plena",
-    "Dominus tecum.",
-    "Benedicta tu in mulieribus",
-    "et benedictus fructus ventris tui, Iesus.",
-    "Sancta Maria",
+    "Ave Marìa",
+    "gràzia plena",
+    "Dòminus tecum.",
+    "Benedìcta tu in mulièribus",
+    "et benedìctus fructus ventris tui, Iesus.",
+    "Sancta Marìa",
     "Mater Dei",
-    "ora pro nobis peccatoribus",
+    "ora pro nobis peccatòribus",
     "nunc et in ora mortis nostre",
     "Amen.",
   ]);

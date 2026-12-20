@@ -53,6 +53,8 @@ export interface Citation {
   readonly url: string;
   /** Where in the source the Prayer sits, or how the text departs from it. */
   readonly note?: string;
+  /** Where the text's stress accents were taken from, when the source itself has none. */
+  readonly accents?: Omit<Citation, "note" | "accents">;
 }
 
 /**

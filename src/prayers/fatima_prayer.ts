@@ -44,12 +44,12 @@ export const fatimaPrayer: PrayerSource = {
       ],
       la: [
         "{O|1} {mi|2} {Iesu|3},",
-        "{dimitte|4} {nobis|5} {debita|7} {nostra|6},",
+        "{dimitte|4} {nobis|5} {débita|7} {nostra|6},",
         // inferni is genitive, fusing the "of" into hell.
-        "{libera|8} {nos|9} {ab|10} {igne|11} {inferni|12,13},",
-        "{perduc|14} {in|17} {caelum|18} {omnes|15} {animas|16},",
+        "{líbera|8} {nos|9} {ab|10} {igne|11} {inferni|12,13},",
+        "{perduc|14} {in|17} {caelum|18} {omnes|15} {ánimas|16},",
         // indigent takes the genitive here, so misericordiae carries the "of" of "in need of".
-        "{praesertim|19} {eas|20}, {quae|} {misericordiae|23,25} {tuae|24} {maxime|21} {indigent|22}.",
+        "{praesertim|19} {eas|20}, {quae|} {misericórdiae|23,25} {tuae|24} {máxime|21} {indigent|22}.",
       ],
     },
   ],

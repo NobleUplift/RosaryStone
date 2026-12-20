@@ -32,9 +32,9 @@ export const gloryBe: PrayerSource = {
       ],
       la: [
         // Patri, Filio and Spiritui are dative, fusing each "to" into its noun.
-        "{Gloria|1} {Patri|2,3},",
-        "{et|4} {Filio|5,6},",
-        "{et|7} {Spiritui|8,10} {Sancto|9}.",
+        "{Glória|1} {Patri|2,3},",
+        "{et|4} {Fílio|5,6},",
+        "{et|7} {Spirítui|8,10} {Sancto|9}.",
       ],
     },
     {
@@ -62,9 +62,9 @@ export const gloryBe: PrayerSource = {
       ],
       la: [
         // The first et pairs with the second, "both now and always", and says nothing alone.
-        "{Sicut|1} {erat|2} {in|3} {principio|4},",
+        "{Sicut|1} {erat|2} {in|3} {princípio|4},",
         "{et|} {nunc|5}, {et|6} {semper|7},",
-        "{et|} {in|8} {saecula|8} {saeculorum|8}.",
+        "{et|} {in|8} {saecula|8} {saeculórum|8}.",
         "{Amen|9}.",
       ],
     },
