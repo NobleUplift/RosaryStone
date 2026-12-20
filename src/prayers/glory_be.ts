@@ -28,7 +28,7 @@ export const gloryBe: PrayerSource = {
       ],
       ja: [
         // One に after the list of Persons answers to all three "to"s.
-        "{栄光|1}{は|}{父|3}{と|4}{子|6}{と|7}{聖霊|9,10}{に|2,5,8}。",
+        "{栄[えい]光[こう]|1}{は|}{父[ちち]|3}{と|4}{子[こ]|6}{と|7}{聖[せい]霊[れい]|9,10}{に|2,5,8}。",
       ],
       la: [
         // Patri, Filio and Spiritui are dative, fusing each "to" into its noun.
@@ -55,8 +55,8 @@ export const gloryBe: PrayerSource = {
       ],
       ja: [
         // も after 今 is "and" in the same way the Hail Mary's も...も is.
-        "{初め|4}{の|}{ように|1}",
-        "{今|5}{も|6}{いつも|7}{世々|8}{に|8}。",
+        "{初[はじ]め|4}{の|}{ように|1}",
+        "{今[いま]|5}{も|6}{いつも|7}{世々[よよ]|8}{に|8}。",
         "{アーメン|9}。",
       ],
       la: [

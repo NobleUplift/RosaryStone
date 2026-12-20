@@ -38,8 +38,8 @@ export const hailMary: PrayerSource = {
         "{アヴェ|1}・{マリア|2}",
         // 方 is an honorific noun rather than a name, and the other three languages state no noun
         // here at all, so it carries no Concept.
-        "{恵み|4}{に|5}{満ちた|3}{方|}",
-        "{主|6}{は|}{あなた|8}{とともに|7}{おられます|9}。",
+        "{恵[めぐ]み|4}{に|5}{満[み]ちた|3}{方[かた]|}",
+        "{主[しゅ]|6}{は|}{あなた|8}{とともに|7}{おられます|9}。",
       ],
       la: [
         "{Ave|1} {Maria|2}",
@@ -61,10 +61,12 @@ export const hailMary: PrayerSource = {
         "{y|6} {bendito|7} {es|8} {el|} {fruto|9} {de|10} {tu|11} {vientre|12}, {Jesús|13}.",
       ],
       ja: [
-        "{あなた|2}{は|}{女|5}{のうちで|4}{祝福され|1}",
+        "{あなた|2}{は|}{女[おんな]|5}{のうちで|4}{祝[しゅく]福[ふく]され|1}",
         // ご carries the "thy" and 胎内 means only the womb. 御 honours Jesus rather than marking
         // a possessor, so unlike ご it has no counterpart. 祝福されています fuses blessed and is.
-        "{ご|11}{胎内|12}{の|10}{御|}{子|9}{イエス|13}{も|}{祝福されています|7,8}。",
+        // The cited furigana read 御子 as おんこ, and 御 alone can be read several ways, so it also
+        // carries the pronunciation.
+        "{ご|11}{胎[たい]内[ない]|12}{の|10}{御[おん]<おん>|}{子[こ]|9}{イエス|13}{も|}{祝[しゅく]福[ふく]されています|7,8}。",
       ],
       la: [
         "{Benedicta|1} {tu|2} {in|4} {mulieribus|5}",
@@ -90,13 +92,13 @@ export const hailMary: PrayerSource = {
         "{Amén|17}.",
       ],
       ja: [
-        "{神|5}{の|4}{母|3}{聖|1}{マリア|2}",
-        "{わたしたち|8}{罪びと|9}{のために|7}",
+        "{神[かみ]|5}{の|4}{母[はは]|3}{聖[せい]|1}{マリア|2}",
+        "{わたしたち|8}{罪[つみ]びと|9}{のために|7}",
         // も...も coordinates here, which is the work "and" does. Japanese restructures "the hour
         // of our death" as "the time of meeting death", so を迎える answers to nothing in English.
-        "{今|10}{も|11}、{死|16}{を迎える|}{時|13}{も|11}",
+        "{今[いま]|10}{も|11}、{死[し]|16}{を迎[むか]える|}{時[とき]|13}{も|11}",
         // お and ください are the honorific request pattern; 祈り is the praying itself.
-        "{お|}{祈り|6}{ください|}",
+        "{お|}{祈[いの]り|6}{ください|}",
         "{アーメン|17}。",
       ],
       la: [

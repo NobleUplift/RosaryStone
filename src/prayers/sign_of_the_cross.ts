@@ -31,7 +31,7 @@ export const signOfTheCross: PrayerSource = {
       ja: [
         // Japanese names all three Persons first and attaches one の to the whole list, so that
         // single particle does the work of all three "of"s. 聖霊 fuses Holy and Spirit.
-        "{父|4}{と|5}{子|7}{と|8}{聖霊|10,11}{の|3,6,9}{み|}{名|2}{によって|1}。",
+        "{父[ちち]|4}{と|5}{子[こ]|7}{と|8}{聖[せい]霊[れい]|10,11}{の|3,6,9}{み|}{名[な]|2}{によって|1}。",
         "{アーメン|12}。",
       ],
       la: [

@@ -33,6 +33,16 @@ for (const prayer of PRAYERS.filter((p) => p.status === "text-only")) {
   });
 }
 
+for (const prayer of PRAYERS.filter((p) => p.status === "aligned")) {
+  Deno.test(`every kanji in the aligned ${prayer.name.en} has a reading`, () => {
+    const bare = parsePrayer(prayer).phrases.ja.flatMap((phrase) =>
+      phrase.words.flatMap((word) => word.runs)
+    ).filter((run) => run.reading === undefined && /\p{Script=Han}/u.test(run.base));
+
+    assertEquals(bare.map((run) => run.base), []);
+  });
+}
+
 Deno.test("the Apostles' Creed and Hail Holy Queen ship text-only", () => {
   assertEquals(apostlesCreed.status, "text-only");
   assertEquals(hailHolyQueen.status, "text-only");
