@@ -20,15 +20,16 @@ const K = "\u0001";
 
 const RULES: readonly Rule[] = [
   // p. xxxviii: ti before a vowel is "tsee", except after s, x or t.
-  { pattern: /(?<![stx])ti(?=[aeiouy])/g, replacement: "zi" },
+  { pattern: /(?<![stx])ti(?=[aeiouyáéíóúý])/g, replacement: "zi" },
   // p. xxxvii: ae and oe are one sound, like e.
   { pattern: /ae|oe/g, replacement: "e" },
   // p. xxxvii: y is pronounced as i. p. xxxviii: j is treated as y, so as i before a vowel.
+  // An accented ý is left for the stress rule below.
   { pattern: /[yj]/g, replacement: "i" },
   // p. xxxviii: h is k in mihi and nihil and their compounds.
   { pattern: /^([mn])ihi/, replacement: `$1i${K}i` },
   // p. xxxviii: ch is always k, which Italian spells ch before e and i, and c elsewhere.
-  { pattern: /ch(?=[ei])/g, replacement: K },
+  { pattern: /ch(?=[eiéí])/g, replacement: K },
   { pattern: /ch/g, replacement: "c" },
   // p. xxxviii: th is always t.
   { pattern: /th/g, replacement: "t" },
@@ -37,6 +38,13 @@ const RULES: readonly Rule[] = [
   { pattern: new RegExp(K, "g"), replacement: "ch" },
   // p. xxxviii: x is ks, and xc before e or i is ksh, which Italian spells csc.
   { pattern: /x/g, replacement: "cs" },
+  // An acute accent marks the stressed vowel. Italian marks stress with a grave accent, which
+  // also gives e and o the open sounds of p. xxxvii.
+  { pattern: /á/g, replacement: "à" },
+  { pattern: /é/g, replacement: "è" },
+  { pattern: /í|ý/g, replacement: "ì" },
+  { pattern: /ó/g, replacement: "ò" },
+  { pattern: /ú/g, replacement: "ù" },
 ];
 
 /** Respells Latin base text as Italian. A capital first letter stays capital. */

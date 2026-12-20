@@ -54,6 +54,11 @@ ecclesiastical pronunciation in the Liber Usualis, and the voice picker marks th
 Italian. A real Latin voice, where a device has one, comes first and hears the Latin unchanged.
 Without a voice for the spoken language, playback stays disabled.
 
+Latin is shown with its stress accents, as in _grátia_ and _Dóminus_, taken from
+[Rosary Prayers in Latin](https://www.prayinglatin.com/prayers-of-the-rosary-in-latin/) on
+PrayingLatin.com, since the texts' own sources print it unaccented. Each Latin column cites it
+beneath its source.
+
 ## Status
 
 v1 is live at **https://nobleuplift.github.io/RosaryStone/**, as specified in

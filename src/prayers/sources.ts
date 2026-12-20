@@ -2,12 +2,24 @@ import type { Citation } from "../core/text.ts";
 
 /**
  * The published texts the Prayers are taken from. Wording follows the source; line breaks,
- * punctuation and capitalisation are adapted to the Phrases, and Latin accents are dropped.
+ * punctuation and capitalisation are adapted to the Phrases. Latin stress accents follow Praying
+ * Latin, spelled with ae and oe where it writes æ and œ.
  */
-type Source = Omit<Citation, "note">;
+type Source = Omit<Citation, "note" | "accents">;
 
 function cite(source: Source, note?: string): Citation {
   return note === undefined ? source : { ...source, note };
+}
+
+/** Accents for the Latin of every Prayer, whose sources print it unaccented. */
+const PRAYING_LATIN: Source = {
+  title: "Rosary Prayers in Latin",
+  publisher: "PrayingLatin.com",
+  url: "https://www.prayinglatin.com/prayers-of-the-rosary-in-latin/",
+};
+
+function citeLatin(source: Source, note?: string): Citation {
+  return { ...cite(source, note), accents: PRAYING_LATIN };
 }
 
 /** English, with the Latin beside it. */
@@ -65,35 +77,35 @@ export const SIGN_OF_THE_CROSS_SOURCES = {
   en: cite(COMPENDIUM, APPENDIX),
   es: cite(COMPENDIO, APENDICE),
   ja: cite(INORUHANA),
-  la: cite(COMPENDIUM, APPENDIX),
+  la: citeLatin(COMPENDIUM, APPENDIX),
 } as const;
 
 export const APOSTLES_CREED_SOURCES = {
   en: cite(COMPENDIUM, "Part One, Section Two."),
   es: cite(COMPENDIO, "Primera parte, segunda sección."),
   ja: cite(CATHOLIC_JAPAN, "Page 28."),
-  la: cite(COMPENDIUM, "Part One, Section Two."),
+  la: citeLatin(COMPENDIUM, "Part One, Section Two."),
 } as const;
 
 export const OUR_FATHER_SOURCES = {
   en: cite(COMPENDIUM, "Part Four, Section Two. The source has no closing Amen."),
   es: cite(COMPENDIO, APENDICE),
   ja: cite(INORUHANA),
-  la: cite(COMPENDIO, APENDICE),
+  la: citeLatin(COMPENDIO, APENDICE),
 } as const;
 
 export const HAIL_MARY_SOURCES = {
   en: cite(COMPENDIUM, APPENDIX),
   es: cite(COMPENDIO, APENDICE),
   ja: cite(INORUHANA),
-  la: cite(COMPENDIUM, APPENDIX),
+  la: citeLatin(COMPENDIUM, APPENDIX),
 } as const;
 
 export const GLORY_BE_SOURCES = {
   en: cite(COMPENDIUM, APPENDIX),
   es: cite(COMPENDIO, APENDICE),
   ja: cite(INORUHANA),
-  la: cite(COMPENDIUM, APPENDIX),
+  la: citeLatin(COMPENDIUM, APPENDIX),
 } as const;
 
 /** No Fatima Prayer text is published by the Holy See, in Latin or any other language. */
@@ -101,12 +113,12 @@ export const FATIMA_PRAYER_SOURCES = {
   en: cite(COVENANT_CATHOLIC),
   es: cite(ASCENSION),
   ja: cite(CATHOLIC_KYOKAI, "The closing アーメン is left out, as in the other languages."),
-  la: cite(COVENANT_CATHOLIC, "The closing Amen is left out, as in the other languages."),
+  la: citeLatin(COVENANT_CATHOLIC, "The closing Amen is left out, as in the other languages."),
 } as const;
 
 export const HAIL_HOLY_QUEEN_SOURCES = {
   en: cite(COMPENDIUM, "Appendix A, Common Prayers, UK version."),
   es: cite(COMPENDIO, APENDICE),
   ja: cite(INORUHANA),
-  la: cite(COMPENDIUM, APPENDIX),
+  la: citeLatin(COMPENDIUM, APPENDIX),
 } as const;

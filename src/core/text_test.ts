@@ -115,7 +115,7 @@ Deno.test("a word may carry two Concepts where the language genuinely fuses them
 });
 
 Deno.test("Latin can be followed from English", () => {
-  assertEquals(lights("en", "la", "Lord").aligned, ["Dominus"]);
+  assertEquals(lights("en", "la", "Lord").aligned, ["Dóminus"]);
 });
 
 Deno.test("choosing the same language in both columns still lights the aligned words", () => {

@@ -27,8 +27,8 @@ export const hailHolyQueen: PrayerSource = {
         "われらのいのち、喜び、希望。",
       ],
       la: [
-        "Salve, Regina, Mater misericordiae,",
-        "vita, dulcedo, et spes nostra, salve.",
+        "Salve, Regína, Mater misericórdiae,",
+        "vita, dulcédo, et spes nostra, salve.",
       ],
     },
     {
@@ -48,9 +48,9 @@ export const hailHolyQueen: PrayerSource = {
         "涙の谷にあなたを慕う。",
       ],
       la: [
-        "Ad te clamamus, exsules filii Evae.",
-        "Ad te suspiramus,",
-        "gementes et flentes in hac lacrimarum valle.",
+        "Ad te clamámus, éxsules fílii Evae.",
+        "Ad te suspirámus,",
+        "geméntes et flentes in hac lacrimárum valle.",
       ],
     },
     {
@@ -73,17 +73,17 @@ export const hailHolyQueen: PrayerSource = {
         "旅路の果てに示してください。",
       ],
       la: [
-        "Eia, ergo, advocata nostra,",
-        "illos tuos misericordes oculos ad nos converte.",
-        "Et Iesum, benedictum fructum ventris tui,",
-        "nobis post hoc exsilium ostende.",
+        "Eia, ergo, advocáta nostra,",
+        "illos tuos misericórdes óculos ad nos convérte.",
+        "Et Iesum, benedíctum fructum ventris tui,",
+        "nobis post hoc exsílium osténde.",
       ],
     },
     {
       en: ["O clement, O loving, O sweet Virgin Mary."],
       es: ["¡Oh clementísima, oh piadosa, oh dulce Virgen María!"],
       ja: ["おお、いつくしみ、恵み溢れる、", "喜びのおとめマリア。"],
-      la: ["O clemens, O pia, O dulcis Virgo Maria."],
+      la: ["O clemens, O pia, O dulcis Virgo María."],
     },
   ],
 };

@@ -31,7 +31,7 @@ export const ourFather: PrayerSource = {
       la: [
         "{Pater|2} {noster|1}, {qui|3} {es|4} {in|5} {caelis|6},",
         // sanctificetur is a passive subjunctive, "may it be hallowed", in one word.
-        "{sanctificetur|7,8} {nomen|10} {tuum|9}.",
+        "{sanctificétur|7,8} {nomen|10} {tuum|9}.",
       ],
     },
     {
@@ -53,9 +53,9 @@ export const ourFather: PrayerSource = {
         "{地[ち]|8}{に|7}{も|12}{行[おこな]われますように|6}。",
       ],
       la: [
-        "{Adveniat|3} {regnum|2} {tuum|1}.",
+        "{Advéniat|3} {regnum|2} {tuum|1}.",
         // Latin and Japanese both say "on earth also", where English and Spanish leave it implied.
-        "{Fiat|6} {voluntas|5} {tua|4}, {sicut|9} {in|10} {caelo|11} {et|12} {in|7} {terra|8}.",
+        "{Fiat|6} {volúntas|5} {tua|4}, {sicut|9} {in|10} {caelo|11} {et|12} {in|7} {terra|8}.",
       ],
     },
     {
@@ -82,10 +82,10 @@ export const ourFather: PrayerSource = {
         "{わたしたち|13}{も|18}{人[ひと]|15}{を|}{ゆるし|14}{ます|}。",
       ],
       la: [
-        "{Panem|6} {nostrum|4} {quotidianum|5} {da|1} {nobis|2} {hodie|3},",
-        "{et|7} {dimitte|8} {nobis|9} {debita|11} {nostra|10},",
+        "{Panem|6} {nostrum|4} {quotidiánum|5} {da|1} {nobis|2} {hódie|3},",
+        "{et|7} {dimítte|8} {nobis|9} {débita|11} {nostra|10},",
         // debitoribus, to the debtors, is "those who trespass" in one word.
-        "{sicut|12} {et|18} {nos|13} {dimittimus|14} {debitoribus|15,16} {nostris|17}.",
+        "{sicut|12} {et|18} {nos|13} {dimíttimus|14} {debitóribus|15,16} {nostris|17}.",
       ],
     },
     {
@@ -112,8 +112,8 @@ export const ourFather: PrayerSource = {
         "{アーメン|12}。",
       ],
       la: [
-        "{Et|1} {ne|4} {nos|3} {inducas|2} {in|5} {tentationem|6},",
-        "{sed|7} {libera|8} {nos|9} {a|10} {malo|11}.",
+        "{Et|1} {ne|4} {nos|3} {indúcas|2} {in|5} {tentatiónem|6},",
+        "{sed|7} {líbera|8} {nos|9} {a|10} {malo|11}.",
         "{Amen|12}.",
       ],
     },

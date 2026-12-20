@@ -136,16 +136,25 @@ function renderCitation(column: Column, citation: Citation, row: number): HTMLEl
   element.className = `source source-${column}`;
   element.style.gridRow = String(row);
 
-  const link = document.createElement("a");
-  link.href = citation.url;
-  link.target = "_blank";
-  link.rel = "noopener";
-  link.textContent = citation.title;
-
-  element.append("Source: ", link, `, ${citation.publisher}.`);
+  element.append("Source: ", sourceLink(citation), `, ${citation.publisher}.`);
   if (citation.note !== undefined) element.append(` ${citation.note}`);
 
+  const accents = citation.accents;
+  if (accents !== undefined) {
+    element.append(" Accents: ", sourceLink(accents), `, ${accents.publisher}.`);
+  }
+
   return element;
+}
+
+function sourceLink(source: { readonly title: string; readonly url: string }): HTMLElement {
+  const link = document.createElement("a");
+  link.href = source.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = source.title;
+
+  return link;
 }
 
 /**
