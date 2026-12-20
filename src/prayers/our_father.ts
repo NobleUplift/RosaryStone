@@ -31,7 +31,9 @@ export const ourFather: PrayerSource = {
       la: [
         "{Pater|2} {noster|1}, {qui|3} {es|4} {in|5} {caelis|6},",
         // sanctificetur is a passive subjunctive, "may it be hallowed", in one word.
-        "{sanctificétur|7,8} {nomen|10} {tuum|9}.",
+        // Italian voices slur the k of sanc and the ch of ce when the stress is marked, and say
+        // both clearly without the accent.
+        "{sanctificétur<it:sanctificetur>|7,8} {nomen|10} {tuum|9}.",
       ],
     },
     {
