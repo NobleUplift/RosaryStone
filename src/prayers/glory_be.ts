@@ -56,7 +56,8 @@ export const gloryBe: PrayerSource = {
       ja: [
         // も after 今 is "and" in the same way the Hail Mary's も...も is.
         "{初[はじ]め|4}{の|}{ように|1}",
-        "{今[いま]|5}{も|6}{いつも|7}{世々[よよ]|8}{に|8}。",
+        // Voices misread 世々, so it carries its pronunciation.
+        "{今[いま]|5}{も|6}{いつも|7}{世々[よよ]<よよ>|8}{に|8}。",
         "{アーメン|9}。",
       ],
       la: [

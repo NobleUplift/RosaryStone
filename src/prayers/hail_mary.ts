@@ -37,8 +37,8 @@ export const hailMary: PrayerSource = {
       ja: [
         "{アヴェ|1}・{マリア|2}",
         // 方 is an honorific noun rather than a name, and the other three languages state no noun
-        // here at all, so it carries no Concept.
-        "{恵[めぐ]み|4}{に|5}{満[み]ちた|3}{方[かた]|}",
+        // here at all, so it carries no Concept. Voices read it ほう, so it carries its pronunciation.
+        "{恵[めぐ]み|4}{に|5}{満[み]ちた|3}{方[かた]<かた>|}",
         "{主[しゅ]|6}{は|}{あなた|8}{とともに|7}{おられます|9}。",
       ],
       la: [
@@ -96,7 +96,8 @@ export const hailMary: PrayerSource = {
         "{わたしたち|8}{罪[つみ]びと|9}{のために|7}",
         // も...も coordinates here, which is the work "and" does. Japanese restructures "the hour
         // of our death" as "the time of meeting death", so を迎える answers to nothing in English.
-        "{今[いま]|10}{も|11}、{死[し]|16}{を迎[むか]える|}{時[とき]|13}{も|11}",
+        // Voices read 時 as じ, its reading in times of day, so it carries its pronunciation.
+        "{今[いま]|10}{も|11}、{死[し]|16}{を迎[むか]える|}{時[とき]<とき>|13}{も|11}",
         // お and ください are the honorific request pattern; 祈り is the praying itself.
         "{お|}{祈[いの]り|6}{ください|}",
         "{アーメン|17}。",

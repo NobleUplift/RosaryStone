@@ -107,7 +107,8 @@ export const ourFather: PrayerSource = {
       ja: [
         // ず is the negation, fused onto the causative "make fall into".
         "{わたしたち|3}{を|}{誘[ゆう]惑[わく]|6}{に|5}{おちいらせ|2}{ず|4}、",
-        "{悪[あく]|11}{から|10}{お|}{救[すく]い|8}{ください|}。",
+        // Voices read 悪 as わる, the reading inside 悪い, so it carries its pronunciation.
+        "{悪[あく]<あく>|11}{から|10}{お|}{救[すく]い|8}{ください|}。",
         "{アーメン|12}。",
       ],
       la: [
