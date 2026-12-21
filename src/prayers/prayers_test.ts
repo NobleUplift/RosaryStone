@@ -43,8 +43,8 @@ for (const prayer of PRAYERS.filter((p) => p.status === "aligned")) {
   });
 }
 
-Deno.test("the Apostles' Creed and Hail Holy Queen ship text-only", () => {
-  assertEquals(apostlesCreed.status, "text-only");
+Deno.test("the Apostles' Creed ships aligned and the Hail Holy Queen text-only", () => {
+  assertEquals(apostlesCreed.status, "aligned");
   assertEquals(hailHolyQueen.status, "text-only");
 });
 
