@@ -8,8 +8,6 @@ import {
   validatePrayer,
 } from "../core/text.ts";
 import { PRAYERS } from "./all.ts";
-import { apostlesCreed } from "./apostles_creed.ts";
-import { hailHolyQueen } from "./hail_holy_queen.ts";
 import { signOfTheCross } from "./sign_of_the_cross.ts";
 
 for (const prayer of PRAYERS) {
@@ -43,14 +41,30 @@ for (const prayer of PRAYERS.filter((p) => p.status === "aligned")) {
   });
 }
 
-Deno.test("the Apostles' Creed ships aligned and the Hail Holy Queen text-only", () => {
-  assertEquals(apostlesCreed.status, "aligned");
-  assertEquals(hailHolyQueen.status, "text-only");
+Deno.test("every Prayer ships aligned", () => {
+  assertEquals(PRAYERS.filter((prayer) => prayer.status !== "aligned").map((p) => p.name.en), []);
 });
 
+/** No shipped Prayer is text-only any more, so the text-only path is covered by a fixture. */
+function textOnlyFixture(): PrayerSource {
+  return {
+    ...fixture({ en: ["Amen."], es: ["Amén."], ja: ["アーメン。"], la: ["Amen."] }),
+    status: "text-only",
+  };
+}
+
 Deno.test("a parsed Prayer keeps its declared status", () => {
-  assertEquals(parsePrayer(hailHolyQueen).status, "text-only");
+  assertEquals(parsePrayer(textOnlyFixture()).status, "text-only");
   assertEquals(parsePrayer(signOfTheCross).status, "aligned");
+});
+
+Deno.test("a text-only Prayer of plain Phrases passes validation and has no words", () => {
+  const prayer = textOnlyFixture();
+
+  assertEquals(validatePrayer(prayer).errors, []);
+  for (const lang of LANGS) {
+    for (const phrase of parsePrayer(prayer).phrases[lang]) assertEquals(phrase.words, []);
+  }
 });
 
 Deno.test("every Prayer has a distinct id", () => {
